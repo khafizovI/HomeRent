@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+{% block title %}HomeRentUz | About{% endblock %}
+{% block content %}
+  <section class="about-section">
+    <div class="container">
+      <div class="about-card">
+        <p class="eyebrow">{{ t.about_title }}</p>
+        <h1 class="about-title">
+          {{ t.about_body }}
+        </h1>
+        <p class="about-body">
+          {{ t.about_body }}
+        </p>
+      </div>
+
+      <div class="mission-block">
+        <h3 class="mission-title">{{ t.mission_title }}</h3>
+        <p class="mission-text">
+          {{ t.mission_body }}
+        </p>
+      </div>
+
+      <div class="benefits-grid">
+        <article class="benefit-card">
+          <div class="benefit-icon" aria-hidden="true">NB</div>
+          <h4 class="benefit-title">{{ t.benefit_nb }}</h4>
+          <p class="benefit-text">
+            {{ t.benefit_nb_text }}
+          </p>
+        </article>
+
+        <article class="benefit-card">
+          <div class="benefit-icon" aria-hidden="true">VO</div>
+          <h4 class="benefit-title">{{ t.benefit_vo }}</h4>
+          <p class="benefit-text">
+            {{ t.benefit_vo_text }}
+          </p>
+        </article>
+
+        <article class="benefit-card">
+          <div class="benefit-icon" aria-hidden="true">SC</div>
+          <h4 class="benefit-title">{{ t.benefit_sc }}</h4>
+          <p class="benefit-text">
+            {{ t.benefit_sc_text }}
+          </p>
+        </article>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-card">
+          <p class="stat-number">{{ stats.verified_listings }}+</p>
+          <p class="stat-label">{{ t.stat_listings }}</p>
+        </div>
+        <div class="stat-card">
+          <p class="stat-number">{{ stats.happy_renters }}+</p>
+          <p class="stat-label">{{ t.stat_renters }}</p>
+        </div>
+        <div class="stat-card">
+          <p class="stat-number">{{ stats.verified_owners_percent }}%</p>
+          <p class="stat-label">{{ t.stat_owners }}</p>
+        </div>
+      </div>
+
+      <section class="feedback">
+        <div class="feedback-grid">
+          <div class="feedback-form-card">
+            <div class="section-header">
+              <h2 class="section-title">{{ t.feedback_title }}</h2>
+              <p class="section-subtitle">
+                {{ t.feedback_sub }}
+              </p>
+            </div>
+
+            {% if comment_submitted %}
+              <div class="feedback-alert success">{{ t.comment_success }}</div>
+            {% elif comment_error %}
+              <div class="feedback-alert error">{{ comment_error }}</div>
+            {% endif %}
+
+            {% if user.is_authenticated %}
+              <form class="comment-form" method="post">
+                {% csrf_token %}
+                <input type="hidden" name="comment_form" value="1" />
+                <label class="field-label" for="name-about">{{ t.comment_name_label }}</label>
+                <input
+                  id="name-about"
+                  name="name"
+                  type="text"
+                  placeholder="{{ t.comment_name_label }}"
+                />
+
+                <label class="field-label" for="message-about">{{ t.comment_message_label }}</label>
+                <textarea
+                  id="message-about"
+                  name="message"
+                  rows="4"
+                  required
+                  placeholder="{{ t.comment_placeholder }}"
+                ></textarea>
+
+                <button class="btn solid full" type="submit">
+                  {{ t.comment_submit }}
+                </button>
+              </form>
+            {% else %}
+              <div class="auth-gate">
+                <p class="dash-hint">{{ t.comment_auth_hint }}</p>
+                <div class="auth-gate-actions">
+                  <a class="btn solid" href="{% url 'account_login' %}{{ lang_query }}">{{ t.login }}</a>
+                  <a class="btn ghost" href="{% url 'account_signup' %}{{ lang_query }}">{{ t.signup }}</a>
+                </div>
+              </div>
+            {% endif %}
+          </div>
+
+          <div class="comments-column">
+            <p class="eyebrow">{{ t.recent_comments }}</p>
+            <div class="comments-list">
+              {% for comment in comments %}
+                <article class="comment-card">
+                  <div class="comment-meta">
+                    <span class="comment-author">{{ comment.name|default:t.anonymous_user }}</span>
+                    <span class="comment-date">{{ comment.relative_created_at }}</span>
+                  </div>
+                  <p class="comment-body">{{ comment.message }}</p>
+                </article>
+              {% empty %}
+                <p class="comment-empty">{{ t.no_comments }}</p>
+              {% endfor %}
+            </div>
+            {% if comments_page.has_other_pages %}
+              <nav class="pagination" aria-label="Comments pagination">
+                {% if comments_page.has_previous %}
+                  <a class="pagination-link" href="?{% if comments_page_query %}{{ comments_page_query }}&{% endif %}comment_page={{ comments_page.previous_page_number }}">{{ t.pagination_prev }}</a>
+                {% endif %}
+                <span class="pagination-current">{{ t.pagination_page }} {{ comments_page.number }} / {{ comments_page.paginator.num_pages }}</span>
+                {% if comments_page.has_next %}
+                  <a class="pagination-link" href="?{% if comments_page_query %}{{ comments_page_query }}&{% endif %}comment_page={{ comments_page.next_page_number }}">{{ t.pagination_next }}</a>
+                {% endif %}
+              </nav>
+            {% endif %}
+          </div>
+        </div>
+      </section>
+
+      <div class="cta-banner">
+        <div>
+          <p class="cta-kicker">{{ t.cta_title }}</p>
+          <p class="cta-body">
+            {{ t.cta_body }}
+          </p>
+        </div>
+        <a class="btn ghost alt" href="{% url 'rent' %}{{ lang_query }}">{{ t.browse_listings }}</a>
+      </div>
+    </div>
+  </section>
+{% endblock %}

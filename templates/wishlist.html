@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}HomeRentUz | {{ t.wishlist_title }}{% endblock %}
+
+{% block content %}
+  <section class="rent-section">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <h1 class="section-title">{{ t.wishlist_title }}</h1>
+          <p class="section-subtitle">{{ t.available_sub }}</p>
+        </div>
+        <div class="showing">Showing {{ listings|length }} saved</div>
+      </div>
+
+      <section class="listings-area" aria-live="polite">
+        <div class="listings-grid">
+          {% if listings %}
+            {% for listing in listings %}
+              <article class="listing-card">
+                <div class="listing-media">
+                  <img src="{{ listing.image }}" alt="{{ listing.title }}" loading="lazy" />
+                  {% if listing.verified_owner %}
+                    <span class="badge">{{ t.badge_verified_owner }}</span>
+                  {% endif %}
+                </div>
+                <div class="listing-body">
+                  <p class="price">${{ listing.price }}/month</p>
+                  <p class="location">
+                    {% if listing.location %}
+                      {{ listing.location }}
+                    {% else %}
+                      {{ listing.district }}, {{ listing.metro }}
+                    {% endif %}
+                  </p>
+                  <div class="meta">
+                    <span>📐 {{ listing.area }} m²</span>
+                    <span>🛏 {{ listing.rooms }} rooms</span>
+                  </div>
+                  <div class="listing-actions">
+                    <a class="card-btn" href="{% url 'listing_detail' listing.pk %}{{ lang_query }}">{{ t.view_rentals }}</a>
+                    <form method="post" action="{% url 'toggle_wish' listing.pk %}{{ lang_query }}">
+                      {% csrf_token %}
+                      <button class="wish-icon-btn saved" type="submit" aria-label="{{ t.saved }}">♥</button>
+                    </form>
+                  </div>
+                </div>
+              </article>
+            {% endfor %}
+          {% else %}
+            <p class="empty-state">
+              {{ t.wishlist_empty }}
+            </p>
+          {% endif %}
+        </div>
+      </section>
+    </div>
+  </section>
+{% endblock %}

@@ -1,0 +1,961 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}HomeRentUz | Post{% endblock %}
+{% block content %}
+  {% if submitted %}
+    <div id="post-success-toast" class="post-toast" role="status" aria-live="polite">
+      <div class="post-toast-head">
+        <strong>HomeRentUz</strong>
+        <button id="post-success-toast-close" class="post-toast-close" type="button" aria-label="Close notification">×</button>
+      </div>
+      <p class="post-toast-text">{{ submission_message }}</p>
+    </div>
+  {% endif %}
+
+  <section class="post-hero">
+    <div class="container post-hero-inner">
+      <div class="post-copy">
+        <p class="eyebrow">{{ t.post_kicker }}</p>
+        <h1 class="post-title">{{ t.post_page_title }}</h1>
+        <p class="post-sub">{{ t.post_page_sub }}</p>
+        <div class="post-highlights">
+          <span class="pill">{{ t.post_highlight_fast }}</span>
+          <span class="pill">{{ t.post_highlight_secure }}</span>
+          <span class="pill">{{ t.post_highlight_free }}</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="post-form-section">
+    <div class="container">
+      <div class="post-form-card">
+        <div class="post-form-head">
+          <div>
+            <h2 class="section-title">{{ t.post_form_title }}</h2>
+            <p class="section-subtitle">{{ t.post_form_sub }}</p>
+          </div>
+          {% if submitted %}
+            <span class="status-tag success">{{ t.post_success }}</span>
+          {% else %}
+            <span class="status-tag">{{ t.post_response_time }}</span>
+          {% endif %}
+        </div>
+
+        {% if submitted %}
+          <div class="feedback-alert success">{{ submission_message }}</div>
+        {% endif %}
+
+        <form method="post" class="post-form-grid" enctype="multipart/form-data">
+          {% csrf_token %}
+          {% if validation_errors %}
+            <div class="feedback-alert error">
+              {% for err in validation_errors %}
+                {% if not forloop.first %}<br />{% endif %}{{ err }}
+              {% endfor %}
+            </div>
+          {% endif %}
+          <div>
+            <label class="input-label" for="title">{{ t.post_field_title }}</label>
+            <div class="input-field">
+              <input
+                id="title"
+                name="title"
+                type="text"
+                placeholder="Cozy 2-room flat in Chilonzor"
+                value="{{ form_data.title|default:'' }}"
+                required
+              />
+            </div>
+          </div>
+
+          <div>
+            <label class="input-label" for="district">{{ t.post_field_district }}</label>
+            <div class="input-field">
+              <input
+                id="district"
+                name="district"
+                type="text"
+                placeholder="{{ t.post_field_district }}"
+                value="{{ form_data.district|default:'' }}"
+                required
+              />
+          </div>
+        </div>
+
+          <div>
+            <label class="input-label" for="metro">{{ t.post_field_metro }}</label>
+            <div class="input-field">
+              <input
+                id="metro"
+                name="metro"
+                type="text"
+                placeholder="Novza metro"
+                value="{{ form_data.metro|default:'' }}"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label class="input-label" for="location">{{ t.post_field_location }}</label>
+            <div class="input-field">
+              <input
+                id="location"
+                name="location"
+                type="text"
+                placeholder="https://maps.google.com/... or full address"
+                value="{{ form_data.location|default:'' }}"
+              />
+            </div>
+            <input id="latitude" name="latitude" type="hidden" value="{{ form_data.latitude|default:'' }}" />
+            <input id="longitude" name="longitude" type="hidden" value="{{ form_data.longitude|default:'' }}" />
+            <div
+              class="map-picker"
+              data-location-icon="{% static 'images/location_icon.png' %}"
+              data-map-initial="{{ t.post_map_tashkent_focus }}"
+              data-map-pending="{{ t.post_map_pending }}"
+              data-map-applied="{{ t.post_map_applied }}"
+              data-map-locating="{{ t.post_map_locating }}"
+              data-map-geo-error="{{ t.post_map_geo_error }}"
+              data-map-outside="{{ t.post_map_outside_tashkent }}"
+            >
+              <div class="map-picker-stage">
+                <div id="listing-map" aria-label="Map to pick location"></div>
+                <button id="map-locate-me" class="map-locate-btn" type="button" aria-label="{{ t.post_map_locate }}">
+                  <span class="map-locate-icon">
+                    <img src="{% static 'images/location_icon.png' %}" alt="" />
+                  </span>
+                  <span>{{ t.post_map_locate }}</span>
+                </button>
+              </div>
+              <div class="map-picker-actions">
+                <button id="map-apply" class="btn solid small" type="button" hidden>{{ t.post_map_choose }}</button>
+                <p id="map-selection-status" class="map-selection-status" aria-live="polite">{{ t.post_map_tashkent_focus }}</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-two">
+            <div>
+              <label class="input-label" for="price">{{ t.post_field_price }}</label>
+              <div class="input-field">
+                <input
+                  id="price"
+                  name="price"
+                  type="number"
+                  min="0"
+                  placeholder="800"
+                  value="{{ form_data.price|default:'' }}"
+                  required
+                />
+              </div>
+            </div>
+
+            <div>
+              <label class="input-label" for="rooms">{{ t.post_field_rooms }}</label>
+              <div class="input-field">
+                <input
+                  id="rooms"
+                  name="rooms"
+                  type="number"
+                  min="1"
+                  max="10"
+                  placeholder="3"
+                  value="{{ form_data.rooms|default:'' }}"
+                  required
+                />
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-two">
+            <div class="post-side-stack">
+              <div>
+                <label class="input-label" for="area">{{ t.post_field_area }}</label>
+                <div class="input-field">
+                  <input
+                    id="area"
+                    name="area"
+                    type="number"
+                    min="10"
+                    placeholder="75"
+                    value="{{ form_data.area|default:'' }}"
+                    required
+                  />
+                </div>
+              </div>
+
+              <div
+                class="floor-selector-card compact"
+                data-floor-selector
+                data-empty-text="{{ t.post_floor_grid_empty }}"
+                data-selected-label="{{ t.post_floor_selected }}"
+                data-floor-label="{{ t.post_field_floor }}"
+              >
+                <div class="floor-selector-head">
+                  <div>
+                    <label class="input-label" for="total_floors">{{ t.post_field_total_floors }}</label>
+                    <p class="floor-selector-sub">{{ t.post_floor_hint }}</p>
+                  </div>
+                  <span class="floor-selector-pill" data-floor-selected-label>
+                    {% if form_data.floor and form_data.total_floors %}
+                      {{ t.post_floor_selected }}: {{ form_data.floor }}/{{ form_data.total_floors }}
+                    {% else %}
+                      {{ t.post_field_floor }}
+                    {% endif %}
+                  </span>
+                </div>
+
+                <div class="floor-selector-layout">
+                  <div class="input-field floor-selector-input">
+                    <select id="total_floors" name="total_floors" data-total-floors-select>
+                      <option value="">{{ t.post_floor_select_placeholder }}</option>
+                      {% for option in floor_options %}
+                        <option value="{{ option }}" {% if form_data.total_floors == option|stringformat:"s" %}selected{% endif %}>{{ option }}</option>
+                      {% endfor %}
+                    </select>
+                  </div>
+                  <input id="floor" name="floor" type="hidden" value="{{ form_data.floor|default:'' }}" data-floor-input />
+                  <div class="floor-grid-shell">
+                    <div class="floor-grid" data-floor-grid></div>
+                    <p class="floor-grid-empty" data-floor-empty>
+                      {% if form_data.total_floors %}
+                        {{ t.post_floor_hint }}
+                      {% else %}
+                        {{ t.post_floor_grid_empty }}
+                      {% endif %}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <label class="input-label" for="photo_files">{{ t.post_field_photos }}</label>
+              <div class="live-photo-card">
+                <div class="live-photo-head">
+                  <div>
+                    <p class="live-photo-title">{{ t.post_live_title }}</p>
+                    <p class="live-photo-sub">{{ t.post_live_sub }}</p>
+                  </div>
+                </div>
+                <div class="camera-wrap">
+                  <div class="camera-preview">
+                    <div id="camera-placeholder" class="camera-placeholder">
+                      📸 {{ t.post_photos_hint }}
+                    </div>
+                    <div id="photo-stack" class="photo-stack"></div>
+                  </div>
+                <div class="camera-actions">
+                  <button type="button" class="btn outline small" id="camera-open">{{ t.post_upload_btn }}</button>
+                  <button type="button" class="btn solid small" id="camera-confirm" disabled>{{ t.post_live_confirm }}</button>
+                </div>
+                  <div class="photo-feedback" aria-live="polite"></div>
+                </div>
+                <input id="photo_files" name="photo_files" type="file" accept="image/*" multiple hidden />
+                {% if uploaded_files %}
+                  <p class="upload-list">Attached: {{ uploaded_files|join:", " }}</p>
+                {% endif %}
+              </div>
+            </div>
+        </div>
+
+          <div>
+            <label class="input-label" for="description">{{ t.post_field_desc }}</label>
+            <div class="input-field">
+              <textarea
+                id="description"
+                name="description"
+                rows="4"
+                placeholder="Bright rooms, near metro, fully furnished..."
+              >{{ form_data.description|default:'' }}</textarea>
+            </div>
+          </div>
+
+          <div class="grid-two">
+            <div>
+              <label class="input-label" for="contact">{{ t.post_field_contact }}</label>
+              <div class="input-field">
+                <input
+                  id="contact"
+                  name="contact"
+                  type="text"
+                  placeholder="+998 (90) 123-45-67 / @username"
+                  value="{{ form_data.contact|default:'' }}"
+                  required
+                />
+              </div>
+            </div>
+
+            <div>
+              <label class="input-label" for="email">{{ t.post_field_email }}</label>
+              <div class="input-field">
+                <input
+                  id="email"
+                  name="email"
+                  type="email"
+                  placeholder="you@example.com"
+                  value="{{ form_data.email|default:'' }}"
+                />
+              </div>
+            </div>
+          </div>
+
+          <button class="btn solid full" type="submit">{{ t.post_submit }}</button>
+        </form>
+      </div>
+    </div>
+  </section>
+{% endblock %}
+
+{% block extra_head %}
+  {{ block.super }}
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    crossorigin=""
+  />
+  <style>
+    .map-picker {
+      margin-top: 8px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6);
+    }
+    #listing-map {
+      width: 100%;
+      height: 260px;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .map-picker-stage {
+      position: relative;
+    }
+    .map-locate-btn {
+      position: absolute;
+      right: 14px;
+      bottom: 14px;
+      z-index: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 14px 8px 10px;
+      border: 1px solid rgba(15, 23, 42, 0.12);
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.92);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      cursor: pointer;
+      box-shadow: 0 14px 30px rgba(15, 23, 42, 0.18);
+      transition: transform 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease;
+    }
+    .map-locate-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 18px 34px rgba(15, 23, 42, 0.22);
+    }
+    .map-locate-btn:disabled {
+      cursor: wait;
+      opacity: 0.72;
+      transform: none;
+      box-shadow: 0 10px 20px rgba(15, 23, 42, 0.14);
+    }
+    .map-locate-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.96);
+      display: grid;
+      place-items: center;
+      box-shadow: inset 0 0 0 1px rgba(148, 163, 184, 0.25);
+      flex-shrink: 0;
+    }
+    .map-locate-icon img {
+      width: 16px;
+      height: 16px;
+      object-fit: contain;
+      display: block;
+    }
+    .map-picker-actions {
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .map-selection-status {
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.45;
+      color: var(--text-sub);
+    }
+    .map-selection-status[data-state="pending"] {
+      color: #2563eb;
+    }
+    .map-selection-status[data-state="success"] {
+      color: #0f766e;
+    }
+    .map-selection-status[data-state="error"] {
+      color: #b42318;
+    }
+    .live-photo-card {
+      margin-top: 8px;
+      border: 1px dashed #d0d7e2;
+      border-radius: 12px;
+      padding: 14px;
+      background: #f9fbff;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+    }
+    .live-photo-head {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      justify-content: space-between;
+    }
+    .live-photo-title {
+      margin: 0;
+      font-weight: 700;
+      color: var(--text-strong);
+    }
+    .live-photo-sub {
+      margin: 4px 0 0;
+      color: var(--text-sub);
+      font-size: 14px;
+    }
+    .camera-wrap {
+      margin-top: 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      background: #fff;
+    }
+    .camera-preview {
+      min-height: 210px;
+      border: 1px dashed #cbd5e1;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #f3f6fb, #eef2f9);
+      display: grid;
+      align-items: center;
+      padding: 10px;
+    }
+    .camera-placeholder {
+      text-align: center;
+      color: var(--text-sub);
+      font-size: 14px;
+    }
+    .photo-stack {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .photo-chip {
+      width: 120px;
+      height: 90px;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+      position: relative;
+    }
+    .photo-chip img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .photo-chip .meta {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 6px;
+      font-size: 11px;
+      color: #fff;
+      background: linear-gradient(180deg, rgba(0, 0, 0, 0.05), rgba(0, 0, 0, 0.55));
+    }
+    .camera-actions {
+      margin-top: 10px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .btn.small {
+      padding: 8px 12px;
+      font-size: 14px;
+    }
+    .btn.ghost {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .photo-feedback {
+      margin-top: 10px;
+      min-height: 0;
+    }
+    .pill.warning {
+      background: #fff4e5;
+      color: #b35400;
+      border: 1px solid #f6c78f;
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 12px;
+    }
+    .alert-panel {
+      margin-top: 8px;
+      font-size: 13px;
+    }
+    .alert {
+      margin-top: 8px;
+      padding: 10px;
+      border-radius: 8px;
+      font-size: 14px;
+    }
+    .alert.error {
+      background: #fff0f0;
+      border: 1px solid #ffb3b3;
+      color: #8b1f1f;
+    }
+    .alert.warning {
+      background: #fff6e6;
+      border: 1px solid #ffd18c;
+      color: #7a3b00;
+    }
+    .alert ul {
+      margin: 6px 0 0 18px;
+      padding: 0;
+    }
+    .post-toast {
+      position: fixed;
+      top: 24px;
+      right: 24px;
+      width: min(390px, calc(100vw - 28px));
+      padding: 14px 16px;
+      border-radius: 16px;
+      border: 1px solid rgba(34, 197, 94, 0.25);
+      background: rgba(255, 255, 255, 0.98);
+      box-shadow: 0 18px 34px rgba(15, 23, 42, 0.16);
+      z-index: 80;
+      animation: fadeUp 0.22s ease;
+    }
+    .post-toast.hide {
+      opacity: 0;
+      transform: translateY(-8px);
+      transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+    .post-toast-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      color: #15803d;
+    }
+    .post-toast-text {
+      margin: 8px 0 0;
+      color: var(--text-main);
+      font-size: 14px;
+      line-height: 1.45;
+    }
+    .post-toast-close {
+      border: none;
+      background: #f1f5f9;
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
+      font-size: 18px;
+      line-height: 1;
+      cursor: pointer;
+      color: #334155;
+    }
+    @media (max-width: 768px) {
+      .map-picker {
+        padding: 8px;
+      }
+      .map-picker-actions,
+      .live-photo-head,
+      .camera-actions {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .map-picker-actions .btn,
+      .camera-actions .btn {
+        width: 100%;
+      }
+      .photo-chip {
+        width: calc(50% - 4px);
+        flex: 1 1 calc(50% - 4px);
+      }
+      .post-toast {
+        top: 16px;
+        left: 14px;
+        right: 14px;
+        width: auto;
+      }
+    }
+    @media (max-width: 540px) {
+      #listing-map {
+        height: 220px;
+      }
+      .map-locate-btn {
+        right: 10px;
+        bottom: 10px;
+        padding: 8px;
+        gap: 0;
+        border-radius: 16px;
+      }
+      .map-locate-btn span:last-child {
+        display: none;
+      }
+      .photo-chip {
+        width: 100%;
+        height: 120px;
+        flex-basis: 100%;
+      }
+      .post-toast {
+        left: 12px;
+        right: 12px;
+      }
+    }
+  </style>
+{% endblock %}
+
+{% block extra_scripts %}
+  {{ block.super }}
+  <script src="{% static 'floor-selector.js' %}"></script>
+  {% if submitted %}
+    <script>
+      (function () {
+        const toast = document.getElementById("post-success-toast");
+        const closeBtn = document.getElementById("post-success-toast-close");
+        if (!toast) return;
+
+        function removeSubmittedParam() {
+          const url = new URL(window.location.href);
+          if (!url.searchParams.has("submitted")) return;
+          url.searchParams.delete("submitted");
+          const query = url.searchParams.toString();
+          const cleanUrl = `${url.pathname}${query ? `?${query}` : ""}${url.hash}`;
+          window.history.replaceState({}, document.title, cleanUrl);
+        }
+
+        function hideToast() {
+          toast.classList.add("hide");
+          window.setTimeout(() => {
+            toast.remove();
+          }, 220);
+        }
+
+        removeSubmittedParam();
+        const timer = window.setTimeout(hideToast, 5000);
+
+        if (closeBtn) {
+          closeBtn.addEventListener("click", () => {
+            window.clearTimeout(timer);
+            hideToast();
+          });
+        }
+      })();
+    </script>
+  {% endif %}
+  <script>
+    (function () {
+      if (!window.HomeRentFloorSelector) return;
+      document.querySelectorAll("[data-floor-selector]").forEach((element) => {
+        window.HomeRentFloorSelector.mount(element);
+      });
+    })();
+  </script>
+  <script>
+    (function () {
+      const fileInput = document.getElementById("photo_files");
+      const openBtn = document.getElementById("camera-open");
+      const confirmBtn = document.getElementById("camera-confirm");
+      const photoStack = document.getElementById("photo-stack");
+      const placeholder = document.getElementById("camera-placeholder");
+      if (!fileInput || !openBtn || !window.DataTransfer) return;
+
+      const MAX = 5;
+      const dt = new DataTransfer();
+
+      function setWarnings(items, level = "warning") {
+        if (!items || !items.length) {
+          warningsBox.innerHTML = "";
+          return;
+        }
+        const badge = level === "error" ? "⛔" : "⚠️";
+        warningsBox.innerHTML = `<div class="alert ${level === "error" ? "error" : "warning"}">${badge} ${items.join("<br/>")}</div>`;
+      }
+
+      function renderPreviews() {
+        photoStack.innerHTML = "";
+        Array.from(dt.files).forEach((file, idx) => {
+          const url = URL.createObjectURL(file);
+          const chip = document.createElement("div");
+          chip.className = "photo-chip";
+          chip.innerHTML = `<img src="${url}" alt="Captured photo ${idx + 1}" /><div class="meta">#${idx + 1}</div>`;
+          photoStack.appendChild(chip);
+        });
+        placeholder.style.display = dt.files.length ? "none" : "block";
+        confirmBtn.disabled = dt.files.length === 0;
+      }
+
+      function parseExifDate(raw) {
+        if (!raw) return null;
+        const parts = raw.split(" ");
+        if (parts.length !== 2) return null;
+        const date = parts[0].replace(/:/g, "-");
+        return new Date(`${date}T${parts[1]}Z`);
+      }
+
+      async function checkExif(file) {
+        if (!window.ExifReader) return { ok: true, warnings: [] };
+        const buffer = await file.arrayBuffer();
+        let tags;
+        try {
+          tags = ExifReader.load(buffer, { expanded: true });
+        } catch (err) {
+          return { ok: true, warnings: ["EXIF could not be read; gallery upload is still allowed."] };
+        }
+        const exif = tags?.exif || {};
+        const gps = tags?.gps || {};
+        const capture = parseExifDate(exif.DateTimeOriginal?.description || exif.DateTime?.description || "");
+        const model = exif.Model?.description || exif.Model;
+        const software = (exif.Software?.description || exif.Software || "").toString().toLowerCase();
+
+        const now = Date.now();
+        const errors = [];
+        const warns = [];
+
+        if (!capture || !model) {
+          warns.push("EXIF capture time or device model is missing.");
+        } else if (now - capture.getTime() > 15 * 60 * 1000) {
+          warns.push("Photo looks older than 15 minutes.");
+        } else if (capture.getTime() - now > 3 * 60 * 1000) {
+          errors.push("Capture time is in the future — looks manipulated.");
+        }
+
+        if (software && BAD_SOFTWARE.some((s) => software.includes(s))) {
+          errors.push("Photo shows editing software in EXIF.");
+        }
+        if (!gps || !gps.GPSLatitude) {
+          warns.push("GPS missing — enable location for stronger verification.");
+        }
+        return { ok: errors.length === 0, warnings: errors.length ? errors : warns };
+      }
+
+      async function handleFiles(list) {
+        const files = Array.from(list || []).slice(0, MAX - dt.files.length);
+        for (const file of files) {
+          dt.items.add(file);
+        }
+        fileInput.files = dt.files;
+        renderPreviews();
+      }
+
+      openBtn.addEventListener("click", () => fileInput.click());
+      confirmBtn.addEventListener("click", () => {
+        confirmBtn.textContent = "{{ t.post_live_confirm }} ✓";
+        confirmBtn.disabled = true;
+      });
+      fileInput.addEventListener("change", (e) => handleFiles(e.target.files));
+    })();
+  </script>
+  <script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    crossorigin=""
+  ></script>
+  <script>
+    (function () {
+      const mapEl = document.getElementById("listing-map");
+      const locationInput = document.getElementById("location");
+      const latitudeInput = document.getElementById("latitude");
+      const longitudeInput = document.getElementById("longitude");
+      const districtSelect = document.getElementById("district");
+      const mapPicker = mapEl ? mapEl.closest(".map-picker") : null;
+      const applyBtn = document.getElementById("map-apply");
+      const locateBtn = document.getElementById("map-locate-me");
+      const statusEl = document.getElementById("map-selection-status");
+      if (!mapEl || !locationInput || !latitudeInput || !longitudeInput || !mapPicker || !applyBtn || !statusEl || !window.L) return;
+
+      const defaultCenter = [41.311158, 69.279737];
+      const tashkentBounds = {
+        south: 41.17,
+        north: 41.45,
+        west: 69.08,
+        east: 69.45,
+      };
+      let startCenter = defaultCenter;
+      let startMarker = null;
+      let pendingLatLng = null;
+
+      const locationIcon = L.icon({
+        iconUrl: mapPicker.dataset.locationIcon,
+        iconSize: [38, 38],
+        iconAnchor: [19, 38],
+        popupAnchor: [0, -34],
+      });
+
+      const preset = (locationInput.value || "").match(/(-?\\d+\\.\\d+)\\s*,\\s*(-?\\d+\\.\\d+)/);
+      if (latitudeInput.value && longitudeInput.value) {
+        startCenter = [parseFloat(latitudeInput.value), parseFloat(longitudeInput.value)];
+      } else if (preset) {
+        startCenter = [parseFloat(preset[1]), parseFloat(preset[2])];
+      }
+
+      const map = L.map(mapEl, { zoomControl: true }).setView(startCenter, 12);
+      L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", {
+        subdomains: "abcd",
+        maxZoom: 20,
+        attribution: "&copy; OpenStreetMap contributors &copy; CARTO",
+      }).addTo(map);
+
+      function keepMarkerVisible() {
+        if (startMarker?.bringToFront) {
+          startMarker.bringToFront();
+        }
+      }
+
+      function isWithinTashkent(latlng) {
+        return (
+          latlng.lat >= tashkentBounds.south &&
+          latlng.lat <= tashkentBounds.north &&
+          latlng.lng >= tashkentBounds.west &&
+          latlng.lng <= tashkentBounds.east
+        );
+      }
+
+      function setStatus(message, state = "") {
+        statusEl.textContent = message;
+        if (state) {
+          statusEl.dataset.state = state;
+        } else {
+          delete statusEl.dataset.state;
+        }
+      }
+
+      if ((latitudeInput.value && longitudeInput.value) || preset) {
+        startMarker = L.marker(startCenter, { icon: locationIcon }).addTo(map);
+        keepMarkerVisible();
+        setStatus(mapPicker.dataset.mapApplied || statusEl.textContent, "success");
+      } else {
+        setStatus(mapPicker.dataset.mapInitial || statusEl.textContent);
+      }
+
+      const DISTRICT_MAP = {
+        chilonzor: "Chilonzor",
+        chilonzar: "Chilonzor",
+        mirabad: "Mirabad",
+        mirabod: "Mirabad",
+        yunusobod: "Yunusabad",
+        yunusabad: "Yunusabad",
+        yakkasaroy: "Yakkasaroy",
+        shayxontohur: "Shayxontohur",
+        shaykhontohur: "Shayxontohur",
+        olmazor: "Olmazor",
+        almalyk: "Olmazor",
+      };
+
+      function setDistrictFromAddress(address) {
+        if (!districtSelect || !address) return;
+        const candidates = [
+          address.city_district,
+          address.suburb,
+          address.neighbourhood,
+          address.city,
+          address.state_district,
+        ]
+          .filter(Boolean)
+          .map((s) => s.toLowerCase());
+        for (const cand of candidates) {
+          const key = Object.keys(DISTRICT_MAP).find((k) => cand.includes(k));
+          if (key && DISTRICT_MAP[key]) {
+            districtSelect.value = DISTRICT_MAP[key];
+            return;
+          }
+        }
+      }
+
+      function applyLocation(latlng) {
+        if (!isWithinTashkent(latlng)) {
+          setStatus(mapPicker.dataset.mapOutside || statusEl.textContent, "error");
+          return;
+        }
+        const { lat, lng } = latlng;
+        const precise = `${lat.toFixed(6)},${lng.toFixed(6)}`;
+        latitudeInput.value = lat.toFixed(6);
+        longitudeInput.value = lng.toFixed(6);
+        const link = `https://maps.google.com/?q=${precise}`;
+        locationInput.value = link;
+        if (startMarker) {
+          startMarker.setLatLng(latlng);
+        } else {
+          startMarker = L.marker(latlng, { icon: locationIcon }).addTo(map);
+        }
+        keepMarkerVisible();
+        setStatus(mapPicker.dataset.mapApplied || statusEl.textContent, "success");
+        applyBtn.hidden = true;
+        pendingLatLng = null;
+
+        fetch(
+          `https://nominatim.openstreetmap.org/reverse?format=jsonv2&accept-language=uz,en&lat=${lat}&lon=${lng}&addressdetails=1`
+        )
+          .then((r) => r.json())
+          .then((data) => {
+            if (data?.address) {
+              setDistrictFromAddress(data.address);
+            }
+          })
+          .catch(() => {
+            /* network errors are non-fatal */
+          });
+      }
+
+      function previewLocation(latlng) {
+        if (startMarker) {
+          startMarker.setLatLng(latlng);
+        } else {
+          startMarker = L.marker(latlng, { icon: locationIcon }).addTo(map);
+        }
+        keepMarkerVisible();
+        pendingLatLng = latlng;
+        applyBtn.hidden = false;
+        setStatus(`${mapPicker.dataset.mapPending} (${latlng.lat.toFixed(5)}, ${latlng.lng.toFixed(5)})`, "pending");
+      }
+
+      map.on("click", (e) => previewLocation(e.latlng));
+      applyBtn.addEventListener("click", function () {
+        if (!pendingLatLng) return;
+        applyLocation(pendingLatLng);
+      });
+
+      if (!locateBtn || !navigator.geolocation) {
+        if (locateBtn) locateBtn.hidden = true;
+        return;
+      }
+
+      locateBtn.addEventListener("click", function () {
+        locateBtn.disabled = true;
+        setStatus(mapPicker.dataset.mapLocating || statusEl.textContent, "pending");
+        navigator.geolocation.getCurrentPosition(
+          function (position) {
+            const latlng = L.latLng(position.coords.latitude, position.coords.longitude);
+            map.setView(latlng, Math.max(map.getZoom(), 16), { animate: true });
+            previewLocation(latlng);
+            locateBtn.disabled = false;
+          },
+          function () {
+            setStatus(mapPicker.dataset.mapGeoError || statusEl.textContent, "error");
+            locateBtn.disabled = false;
+          },
+          {
+            enableHighAccuracy: true,
+            timeout: 10000,
+            maximumAge: 30000,
+          }
+        );
+      });
+    })();
+  </script>
+{% endblock %}

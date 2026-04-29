@@ -1,0 +1,395 @@
+{% extends "admin/base_site.html" %}
+{% load i18n static jazzmin %}
+
+{% block bodyclass %}{{ block.super }} dashboard{% endblock %}
+
+{% block content_title %} {% trans 'Dashboard' %} {% endblock %}
+
+{% block breadcrumbs %}
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'admin:index' %}">{% trans 'Home' %}</a></li>
+        <li class="breadcrumb-item">{% trans 'Dashboard' %}</li>
+    </ol>
+{% endblock %}
+
+{% block extrastyle %}
+  {{ block.super }}
+  <style>
+    .admin-chart-card {
+      border-radius: 16px;
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      box-shadow: 0 14px 30px rgba(15, 23, 42, 0.08);
+    }
+    .admin-chart-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 12px;
+    }
+    .admin-chart-copy h4 {
+      margin: 0;
+      font-size: 1.25rem;
+      color: #111827;
+    }
+    .admin-chart-copy p {
+      margin: 6px 0 0;
+      color: #6b7280;
+      font-size: 0.95rem;
+    }
+    .admin-chart-chip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 92px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: #eef4ff;
+      color: #2563eb;
+      font-weight: 700;
+      font-size: 0.85rem;
+    }
+    .admin-chart-shell {
+      padding: 10px 4px 0;
+      border-radius: 14px;
+      background: linear-gradient(180deg, #f8fbff, #ffffff);
+    }
+    .admin-chart {
+      width: 100%;
+      height: 300px;
+      display: block;
+    }
+    .admin-chart-axis {
+      margin-top: 10px;
+      display: grid;
+      grid-template-columns: repeat(14, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .admin-chart-axis span {
+      color: #64748b;
+      font-size: 11px;
+      text-align: center;
+      white-space: nowrap;
+    }
+    .admin-intelligence-card {
+      margin-top: 18px;
+      border-radius: 16px;
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      box-shadow: 0 14px 30px rgba(15, 23, 42, 0.08);
+    }
+    .admin-intelligence-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .admin-metric {
+      padding: 16px;
+      border-radius: 16px;
+      background: linear-gradient(180deg, #f8fbff, #eef4ff);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+    }
+    .admin-metric span {
+      display: block;
+      color: #64748b;
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+    .admin-metric strong {
+      display: block;
+      margin-top: 8px;
+      color: #0f172a;
+      font-size: 1.8rem;
+      line-height: 1;
+    }
+    .admin-intelligence-panels {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .admin-intelligence-panel {
+      padding: 16px;
+      border-radius: 16px;
+      background: #fff;
+      border: 1px solid rgba(15, 23, 42, 0.08);
+    }
+    .admin-intelligence-panel h5 {
+      margin: 0 0 4px;
+      color: #111827;
+      font-size: 1rem;
+    }
+    .admin-intelligence-panel p {
+      margin: 0 0 12px;
+      color: #6b7280;
+      font-size: 0.92rem;
+    }
+    .admin-intelligence-list {
+      display: grid;
+      gap: 10px;
+    }
+    .admin-intelligence-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: #f8fbff;
+      border: 1px solid rgba(148, 163, 184, 0.16);
+    }
+    .admin-intelligence-item strong {
+      display: block;
+      color: #111827;
+      font-size: 0.95rem;
+    }
+    .admin-intelligence-item span {
+      display: block;
+      margin-top: 4px;
+      color: #64748b;
+      font-size: 0.84rem;
+    }
+    .admin-intelligence-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 56px;
+      padding: 7px 10px;
+      border-radius: 999px;
+      background: #e0ebff;
+      color: #2563eb;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .admin-intelligence-empty {
+      margin: 0;
+      color: #64748b;
+    }
+    @media (max-width: 991px) {
+      .admin-chart-axis {
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+      }
+      .admin-chart-axis span:nth-child(2n) {
+        display: none;
+      }
+      .admin-intelligence-grid,
+      .admin-intelligence-panels {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+{% endblock %}
+
+{% block content %}
+    <div class="col-lg-9 col-12">
+        <div class="card admin-chart-card">
+            <div class="card-body">
+                <div class="admin-chart-head">
+                    <div class="admin-chart-copy">
+                        <h4>Users joined by day</h4>
+                        <p>Last 14 days of new user registrations.</p>
+                    </div>
+                    <span class="admin-chart-chip">{{ admin_signup_total_users }} total</span>
+                </div>
+
+                <div class="admin-chart-shell">
+                    <svg id="admin-signup-chart" class="admin-chart" viewBox="0 0 760 300" preserveAspectRatio="none" aria-label="Daily user signup chart"></svg>
+                    <div id="admin-signup-axis" class="admin-chart-axis"></div>
+                </div>
+            </div>
+        </div>
+
+        {{ admin_signup_labels|json_script:"admin-signup-labels" }}
+        {{ admin_signup_values|json_script:"admin-signup-values" }}
+
+        <div class="card admin-intelligence-card">
+            <div class="card-body">
+                <div class="admin-chart-head">
+                    <div class="admin-chart-copy">
+                        <h4>Admin intelligence center</h4>
+                        <p>Moderation load, trust signals, and marketplace pressure points in one view.</p>
+                    </div>
+                    <span class="admin-chart-chip">Live ops</span>
+                </div>
+
+                <div class="admin-intelligence-grid">
+                    <div class="admin-metric">
+                        <span>Pending listings</span>
+                        <strong>{{ admin_pending_listings_count }}</strong>
+                    </div>
+                    <div class="admin-metric">
+                        <span>Open reports</span>
+                        <strong>{{ admin_open_reports_count }}</strong>
+                    </div>
+                    <div class="admin-metric">
+                        <span>Pending docs</span>
+                        <strong>{{ admin_pending_docs_count }}</strong>
+                    </div>
+                    <div class="admin-metric">
+                        <span>Support backlog</span>
+                        <strong>{{ admin_support_backlog_count }}</strong>
+                    </div>
+                </div>
+
+                <div class="admin-intelligence-panels">
+                    <section class="admin-intelligence-panel">
+                        <h5>Top viewed listings</h5>
+                        <p>Listings attracting the most renter attention right now.</p>
+                        {% if admin_top_viewed_listings %}
+                            <div class="admin-intelligence-list">
+                                {% for item in admin_top_viewed_listings %}
+                                    <div class="admin-intelligence-item">
+                                        <div>
+                                            <strong>{{ item.title }}</strong>
+                                            <span>{{ item.district }} • {{ item.owner_name }}</span>
+                                        </div>
+                                        <span class="admin-intelligence-pill">{{ item.view_count }} views</span>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <p class="admin-intelligence-empty">No viewed listings yet.</p>
+                        {% endif %}
+                    </section>
+
+                    <section class="admin-intelligence-panel">
+                        <h5>Viewing queue</h5>
+                        <p>Upcoming visit requests still waiting for owner action.</p>
+                        {% if admin_viewing_queue %}
+                            <div class="admin-intelligence-list">
+                                {% for item in admin_viewing_queue %}
+                                    <div class="admin-intelligence-item">
+                                        <div>
+                                            <strong>{{ item.listing_title }}</strong>
+                                            <span>{{ item.requester_name }} • {{ item.requested_for|date:"d M H:i" }}</span>
+                                        </div>
+                                        <span class="admin-intelligence-pill">Pending</span>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <p class="admin-intelligence-empty">No pending viewing requests.</p>
+                        {% endif %}
+                    </section>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-3 col-12">
+        <div id="content-related">
+            <div class="module" id="recent-actions-module">
+                <h4 class="mb-3">{% trans 'Recent actions' %}</h4>
+                {% load log %}
+                {% get_admin_log 6 as admin_log for_user user %}
+                {% if not admin_log %}
+                    <p>{% trans 'None available' %}</p>
+                {% else %}
+                    <div class="timeline">
+                        {% for entry in admin_log %}
+                            <div>
+                                {% if entry.is_change %}
+                                    <i class="fas fa-edit bg-gray text-xs"></i>
+                                {% elif entry.is_deletion %}
+                                    <i class="fas fa-trash bg-danger text-xs"></i>
+                                {% elif entry.is_addition %}
+                                    <i class="fas fa-plus-circle bg-success text-xs"></i>
+                                {% endif %}
+
+                                <div class="timeline-item">
+                                    <span class="time"><i class="fas fa-clock"></i> {% blocktrans with timesince=entry.action_time|timesince %}{{ timesince }} ago{% endblocktrans %}</span>
+                                    <h3 class="timeline-header no-border">
+                                        {% if entry.is_deletion or not entry.get_admin_url %}
+                                            {{ entry.object_repr }}
+                                        {% else %}
+                                            <a href="{{ entry.get_admin_url }}">{{ entry.object_repr }}</a>
+                                        {% endif %}
+
+                                        {% if entry.model %}
+                                            <span class="mini quiet">
+                                                {% filter capfirst %}
+                                                    {{ entry.model }}
+                                                {% endfilter %}
+                                            </span>
+                                        {% endif %}
+                                    </h3>
+                                    {% if not entry.is_deletion %}
+                                        <div class="timeline-body">
+                                            {% if entry.is_addition %}
+                                                {{ entry }}
+                                            {% else %}
+                                                <ul style="list-style: none; padding: 0;">
+                                                    {% action_message_to_list entry as action_message_list %}
+                                                    {% for action_message in action_message_list %}
+                                                        <li>{{ action_message.msg|style_bold_first_word }}</li>
+                                                    {% endfor %}
+                                                </ul>
+                                            {% endif %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        {% endfor %}
+                        <div>
+                            <i class="fa fa-clock bg-gray"></i>
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block extrajs %}
+  {{ block.super }}
+  <script>
+    (function () {
+      const chart = document.getElementById("admin-signup-chart");
+      const axis = document.getElementById("admin-signup-axis");
+      const labelsNode = document.getElementById("admin-signup-labels");
+      const valuesNode = document.getElementById("admin-signup-values");
+      if (!chart || !axis || !labelsNode || !valuesNode) return;
+
+      const labels = JSON.parse(labelsNode.textContent || "[]");
+      const values = JSON.parse(valuesNode.textContent || "[]");
+      if (!labels.length || !values.length) return;
+
+      const width = 760;
+      const height = 300;
+      const padding = { top: 20, right: 16, bottom: 28, left: 16 };
+      const plotWidth = width - padding.left - padding.right;
+      const plotHeight = height - padding.top - padding.bottom;
+      const maxValue = Math.max(...values, 1);
+      const stepX = labels.length > 1 ? plotWidth / (labels.length - 1) : 0;
+
+      const points = values.map((value, index) => {
+        const x = padding.left + (stepX * index);
+        const y = padding.top + plotHeight - ((value / maxValue) * plotHeight);
+        return [x, y];
+      });
+
+      const linePoints = points.map(([x, y]) => `${x},${y}`).join(" ");
+      const areaPath = points.length
+        ? `M ${padding.left} ${height - padding.bottom} L ${points.map(([x, y]) => `${x} ${y}`).join(" L ")} L ${padding.left + plotWidth} ${height - padding.bottom} Z`
+        : "";
+
+      let markup = "";
+      for (let index = 0; index < 4; index += 1) {
+        const y = padding.top + ((plotHeight / 3) * index);
+        markup += `<line x1="${padding.left}" y1="${y}" x2="${width - padding.right}" y2="${y}" stroke="#dbe4f0" stroke-dasharray="4 6" />`;
+      }
+      if (areaPath) {
+        markup += `<path d="${areaPath}" fill="rgba(37, 99, 235, 0.10)"></path>`;
+        markup += `<polyline points="${linePoints}" fill="none" stroke="#2563eb" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></polyline>`;
+      }
+      points.forEach(([x, y], index) => {
+        markup += `<circle cx="${x}" cy="${y}" r="4.5" fill="#ffffff" stroke="#2563eb" stroke-width="3"></circle>`;
+        markup += `<text x="${x}" y="${y - 12}" text-anchor="middle" font-size="11" fill="#0f172a" font-weight="700">${values[index]}</text>`;
+      });
+
+      chart.innerHTML = markup;
+      axis.innerHTML = labels.map((label) => `<span>${label}</span>`).join("");
+    })();
+  </script>
+{% endblock %}

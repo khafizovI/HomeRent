@@ -1,0 +1,26 @@
+{% extends "admin/base_site.html" %}
+
+{% block content %}
+  <div class="module aligned">
+    <h1>{{ title }}</h1>
+    <p>{{ accounts|length }} ta Telegram user tanlandi.</p>
+
+    <form method="post">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="send_admin_message" />
+      <input type="hidden" name="apply" value="1" />
+      {% for account in accounts %}
+        <input type="hidden" name="{{ action_checkbox_name }}" value="{{ account.pk }}" />
+      {% endfor %}
+
+      <fieldset class="module aligned">
+        {{ form.as_p }}
+      </fieldset>
+
+      <div class="submit-row">
+        <input type="submit" value="Yuborish" class="default" />
+        <a href=".." class="button cancel-link">Bekor qilish</a>
+      </div>
+    </form>
+  </div>
+{% endblock %}

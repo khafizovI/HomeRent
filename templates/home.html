@@ -1,0 +1,280 @@
+{% extends "base.html" %}
+{% block title %}HomeRentUz | Home{% endblock %}
+{% block content %}
+  <section class="hero">
+    <div class="container hero-inner">
+      <div class="hero-copy">
+        <p class="eyebrow">HomeRentUz</p>
+        <h1 class="hero-title">{{ t.hero_title }}</h1>
+        <p class="hero-sub">{{ t.hero_sub }}</p>
+        <div class="hero-actions">
+          <a class="btn solid" href="{% url 'rent' %}{{ lang_query }}">{{ t.view_rentals }}</a>
+          <a class="btn ghost" href="{% url 'about' %}{{ lang_query }}">{{ t.learn_more }}</a>
+        </div>
+
+        <div class="hero-metrics">
+          <article class="hero-metric-card">
+            <strong>{{ stats.verified_listings }}+</strong>
+            <span>{{ t.home_metric_verified_listings }}</span>
+          </article>
+          <article class="hero-metric-card">
+            <strong>{{ stats.happy_renters }}+</strong>
+            <span>{{ t.home_metric_happy_renters }}</span>
+          </article>
+          <article class="hero-metric-card">
+            <strong>{{ stats.verified_owners_percent }}%</strong>
+            <span>{{ t.home_metric_owner_rate }}</span>
+          </article>
+        </div>
+      </div>
+
+      <div class="hero-media">
+        <img src="/static/images/hero__img.jpg" alt="Modern apartment in Tashkent" loading="lazy" />
+        <div class="hero-badge">
+          <span class="badge-dot"></span>
+          <span class="badge-text">{{ t.home_today_badge }}</span>
+        </div>
+        <div class="hero-floating-card">
+          <p class="floating-kicker">{{ t.home_live_marketplace }}</p>
+          <h3>{{ t.home_live_title }}</h3>
+          <div class="floating-points">
+            <span>{{ t.home_live_no_brokers }}</span>
+            <span>{{ t.home_live_real_photos }}</span>
+            <span>{{ t.home_live_direct_contact }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="steps">
+    <div class="container">
+      <div class="section-header center">
+        <h2 class="section-title">{{ t.how_title }}</h2>
+        <p class="section-subtitle">{{ t.how_sub }}</p>
+      </div>
+
+      <div class="steps-grid">
+        <article class="step-card">
+          <div class="step-icon">1</div>
+          <h3 class="step-title">{{ t.step1_title }}</h3>
+          <p class="step-text">{{ t.step1_text }}</p>
+        </article>
+        <article class="step-card">
+          <div class="step-icon">2</div>
+          <h3 class="step-title">{{ t.step2_title }}</h3>
+          <p class="step-text">{{ t.step2_text }}</p>
+        </article>
+        <article class="step-card">
+          <div class="step-icon">3</div>
+          <h3 class="step-title">{{ t.step3_title }}</h3>
+          <p class="step-text">{{ t.step3_text }}</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="why">
+    <div class="container">
+      <div class="section-header center">
+        <h2 class="section-title">{{ t.why_title }}</h2>
+        <p class="section-subtitle">{{ t.why_sub }}</p>
+      </div>
+
+      <div class="why-grid">
+        <article class="why-card bad">
+          <h3 class="why-title">{{ t.with_brokers }}</h3>
+          <ul class="why-list">
+            <li>
+              <span class="dot bad"></span>
+              <div>
+                <p class="item-title">{{ t.why_items.commission.0 }}</p>
+                <p class="item-text">{{ t.why_items.commission.1 }}</p>
+              </div>
+            </li>
+            <li>
+              <span class="dot bad"></span>
+              <div>
+                <p class="item-title">{{ t.why_items.fake_photos.0 }}</p>
+                <p class="item-text">{{ t.why_items.fake_photos.1 }}</p>
+              </div>
+            </li>
+            <li>
+              <span class="dot bad"></span>
+              <div>
+                <p class="item-title">{{ t.why_items.no_contract.0 }}</p>
+                <p class="item-text">{{ t.why_items.no_contract.1 }}</p>
+              </div>
+            </li>
+          </ul>
+        </article>
+
+        <article class="why-card good">
+          <h3 class="why-title">{{ t.with_platform }}</h3>
+          <ul class="why-list">
+            <li>
+              <span class="dot good"></span>
+              <div>
+                <p class="item-title">{{ t.why_items.service_fee.0 }}</p>
+                <p class="item-text">{{ t.why_items.service_fee.1 }}</p>
+              </div>
+            </li>
+            <li>
+              <span class="dot good"></span>
+              <div>
+                <p class="item-title">{{ t.why_items.verified.0 }}</p>
+                <p class="item-text">{{ t.why_items.verified.1 }}</p>
+              </div>
+            </li>
+            <li>
+              <span class="dot good"></span>
+              <div>
+                <p class="item-title">{{ t.why_items.safe_comm.0 }}</p>
+                <p class="item-text">{{ t.why_items.safe_comm.1 }}</p>
+              </div>
+            </li>
+          </ul>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="popular">
+    <div class="container">
+      <div class="section-header center">
+        <h2 class="section-title">{{ t.popular_title }}</h2>
+        <p class="section-subtitle">{{ t.popular_sub }}</p>
+      </div>
+
+      <div class="listings-grid">
+        {% for listing in popular %}
+          <article class="listing-card">
+            <div class="listing-media">
+              <img src="{{ listing.image }}" alt="{{ listing.title }}" loading="lazy" />
+              {% if listing.verified_owner %}
+                <span class="badge">{{ t.badge_verified_owner }}</span>
+              {% endif %}
+            </div>
+            <div class="listing-body">
+              <p class="price">${{ listing.price }}/month</p>
+              <p class="location">
+                {% if listing.location %}
+                  {{ listing.location }}
+                {% else %}
+                  {{ listing.district }}, {{ listing.metro }}
+                {% endif %}
+              </p>
+              <div class="meta">
+                <span>{{ listing.area }} m2</span>
+                <span>{{ listing.rooms }} rooms</span>
+              </div>
+              <div class="listing-actions">
+                <a class="card-btn" href="{% url 'rent' %}{{ lang_query }}">{{ t.view_rentals }}</a>
+                {% if user.is_authenticated and listing.pk %}
+                  <form method="post" action="{% url 'toggle_wish' listing.pk %}{{ lang_query }}">
+                    {% csrf_token %}
+                    <button
+                      class="wish-icon-btn {% if listing.pk in wished_ids %}saved{% endif %}"
+                      type="submit"
+                      aria-label="{% if listing.pk in wished_ids %}{{ t.saved }}{% else %}{{ t.save }}{% endif %}"
+                    >
+                      {% if listing.pk in wished_ids %}♥{% else %}♡{% endif %}
+                    </button>
+                  </form>
+                {% endif %}
+              </div>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+
+      <div class="listings-footer">
+        <a class="btn ghost outline" href="{% url 'rent' %}{{ lang_query }}">{{ t.view_rentals }}</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="feedback">
+    <div class="container feedback-grid">
+      <div class="feedback-form-card">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">{{ t.feedback_title }}</h2>
+            <p class="section-subtitle">{{ t.feedback_sub }}</p>
+          </div>
+          <span class="section-chip">{{ t.home_community_voice }}</span>
+        </div>
+
+        {% if comment_submitted %}
+          <div class="feedback-alert success">{{ t.comment_success }}</div>
+        {% elif comment_error %}
+          <div class="feedback-alert error">{{ comment_error }}</div>
+        {% endif %}
+
+        {% if user.is_authenticated %}
+          <form class="comment-form" method="post">
+            {% csrf_token %}
+            <input type="hidden" name="comment_form" value="1" />
+            <label class="field-label" for="name">{{ t.comment_name_label }}</label>
+            <input id="name" name="name" type="text" placeholder="{{ t.comment_name_label }}" />
+
+            <label class="field-label" for="message">{{ t.comment_message_label }}</label>
+            <textarea id="message" name="message" rows="4" required placeholder="{{ t.comment_placeholder }}"></textarea>
+
+            <button class="btn solid full" type="submit">{{ t.comment_submit }}</button>
+          </form>
+        {% else %}
+          <div class="auth-gate">
+            <p class="dash-hint">{{ t.comment_auth_hint }}</p>
+            <div class="auth-gate-actions">
+              <a class="btn solid" href="{% url 'account_login' %}{{ lang_query }}">{{ t.login }}</a>
+              <a class="btn ghost" href="{% url 'account_signup' %}{{ lang_query }}">{{ t.signup }}</a>
+            </div>
+          </div>
+        {% endif %}
+      </div>
+
+      <div class="comments-column">
+        <div class="comments-head">
+          <div>
+            <p class="eyebrow">{{ t.recent_comments }}</p>
+            <h3>{{ t.home_comments_title }}</h3>
+          </div>
+          <span class="comments-counter">{{ comments_page.paginator.count }}</span>
+        </div>
+        <div class="comments-list">
+          {% for comment in comments %}
+            <article class="comment-card">
+              <div class="comment-meta">
+                <span class="comment-author">{{ comment.name|default:t.anonymous_user }}</span>
+                <span class="comment-date">{{ comment.relative_created_at }}</span>
+              </div>
+              <p class="comment-body">{{ comment.message }}</p>
+            </article>
+          {% empty %}
+            <p class="comment-empty">{{ t.no_comments }}</p>
+          {% endfor %}
+        </div>
+        {% if comments_page.has_other_pages %}
+          <nav class="pagination" aria-label="Comments pagination">
+            {% if comments_page.has_previous %}
+              <a class="pagination-link" href="?{% if comments_page_query %}{{ comments_page_query }}&{% endif %}comment_page={{ comments_page.previous_page_number }}">{{ t.pagination_prev }}</a>
+            {% endif %}
+            <span class="pagination-current">{{ t.pagination_page }} {{ comments_page.number }} / {{ comments_page.paginator.num_pages }}</span>
+            {% if comments_page.has_next %}
+              <a class="pagination-link" href="?{% if comments_page_query %}{{ comments_page_query }}&{% endif %}comment_page={{ comments_page.next_page_number }}">{{ t.pagination_next }}</a>
+            {% endif %}
+          </nav>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+
+  <section class="cta-banner container">
+    <div>
+      <p class="cta-kicker">{{ t.cta_title }}</p>
+      <p class="cta-body">{{ t.cta_body }}</p>
+    </div>
+    <a class="btn ghost alt" href="{% url 'rent' %}{{ lang_query }}">{{ t.browse_listings }}</a>
+  </section>
+{% endblock %}

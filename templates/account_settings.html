@@ -1,0 +1,200 @@
+{% extends "base.html" %}
+{% load static rentals_extras %}
+{% block title %}HomeRentUz | {{ t.account_settings_title }}{% endblock %}
+
+{% block content %}
+  <section class="dashboard-section account-settings-page">
+    <div class="container">
+      <div class="dash-section-head settings-page-head">
+        <div>
+          <p class="eyebrow">{{ t.account_settings }}</p>
+          <h1 class="hero-title settings-page-title">{{ t.account_settings_title }}</h1>
+          <p class="hero-sub settings-page-sub">{{ t.account_settings_sub }}</p>
+        </div>
+        <a class="btn ghost" href="{% url 'dashboard' %}{{ lang_query }}">{{ t.account_settings_back }}</a>
+      </div>
+
+      <div class="profile-shell account-settings-shell">
+        <div class="dash-card profile-overview">
+          <div class="profile-overview-top">
+            <div class="avatar-preview large">
+              {% if profile.avatar %}
+                <img src="{{ profile.avatar.url }}" alt="Avatar" />
+              {% else %}
+                <div class="avatar-fallback">
+                  {{ user|display_initial }}
+                </div>
+              {% endif %}
+            </div>
+            <div>
+              <p class="eyebrow">{{ t.profile }}</p>
+              <h2 class="dash-title">{{ user|display_name }}</h2>
+              <p class="dash-meta">{{ user.email }}</p>
+            </div>
+          </div>
+          <div class="profile-badges">
+            <span class="profile-badge">{{ t.dashboard_badge_avatar }}</span>
+            <span class="profile-badge">{{ t.dashboard_badge_password }}</span>
+            <span class="profile-badge">{{ t.auth_telegram_badge }}</span>
+          </div>
+          <p class="dash-hint">{{ t.account_settings_sub }}</p>
+        </div>
+
+        <div class="dash-settings">
+          <div class="dash-card wide settings-shell">
+            <div class="settings-column">
+              <div class="dash-section-head">
+                <div>
+                  <p class="eyebrow">{{ t.dashboard_identity }}</p>
+                  <h3 class="dash-settings-title">{{ t.dashboard_profile_photo }}</h3>
+                </div>
+              </div>
+              <form method="post" enctype="multipart/form-data" class="dash-form">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="upload_avatar" />
+                <div class="upload-inline">
+                  <label class="avatar-upload-trigger" for="avatar" aria-label="{{ t.dashboard_choose_image }}" title="{{ t.dashboard_choose_image }}">
+                    <img src="{% static 'images/pic_upload.svg' %}" alt="" />
+                  </label>
+                  <span class="upload-note">{{ t.dashboard_upload_note }}</span>
+                </div>
+                <input id="avatar" name="avatar" type="file" accept="image/*" />
+                <button class="btn solid" type="submit">{{ t.dashboard_save_avatar }}</button>
+                {% if avatar_success %}
+                  <p class="feedback-alert success">{{ t.dashboard_avatar_updated }}</p>
+                {% elif avatar_error %}
+                  <p class="feedback-alert error">{{ avatar_error }}</p>
+                {% endif %}
+              </form>
+
+              <div class="settings-divider" aria-hidden="true"></div>
+
+              <form method="post" class="dash-form card-form">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="update_profile_name" />
+                <p class="dash-settings-sub">{{ t.dashboard_full_name_sub }}</p>
+                <label class="field-label" for="id_full_name">{{ t.dashboard_full_name }}</label>
+                <input
+                  id="id_full_name"
+                  name="full_name"
+                  type="text"
+                  value="{{ full_name_value }}"
+                  placeholder="{{ user|display_name }}"
+                  autocomplete="name"
+                  required
+                />
+                <div class="settings-actions">
+                  <button class="btn solid" type="submit">{{ t.dashboard_save_name }}</button>
+                </div>
+                {% if name_success %}
+                  <p class="feedback-alert success">{{ t.dashboard_name_updated }}</p>
+                {% elif name_error %}
+                  <p class="feedback-alert error">{{ name_error }}</p>
+                {% endif %}
+              </form>
+
+              <div class="settings-divider" aria-hidden="true"></div>
+
+              <div class="telegram-link-card">
+                <div class="dash-section-head telegram-link-head">
+                  <div>
+                    <p class="eyebrow">{{ t.auth_telegram_badge }}</p>
+                    <h3 class="dash-settings-title">{{ t.dashboard_telegram_title }}</h3>
+                    <p class="dash-settings-sub">{{ t.dashboard_telegram_sub }}</p>
+                  </div>
+                  {% if telegram_account %}
+                    <span class="telegram-auth-chip">{{ telegram_account.display_name }}</span>
+                  {% endif %}
+                </div>
+
+                {% if telegram_flash and telegram_flash.scope == "dashboard" %}
+                  <p class="feedback-alert {% if telegram_flash.level == 'success' %}success{% else %}error{% endif %}">
+                    {{ telegram_flash.message }}
+                  </p>
+                {% endif %}
+
+                {% if telegram_account %}
+                  <p class="telegram-link-status success">{{ t.dashboard_telegram_linked }}: <strong>{{ telegram_account.display_name }}</strong></p>
+                {% else %}
+                  <p class="telegram-link-status">{{ t.dashboard_telegram_not_linked }}</p>
+                {% endif %}
+
+                {% if telegram_link.configured %}
+                  <div class="telegram-link-actions">
+                    <a class="btn ghost" href="{{ telegram_link.bot_url }}" target="_blank" rel="noopener">
+                      {{ t.dashboard_telegram_open }}
+                    </a>
+                    {% if telegram_link.is_ready %}
+                      <p class="telegram-auth-meta success">{{ t.dashboard_telegram_ready }}</p>
+                    {% endif %}
+                  </div>
+
+                  <form method="post" action="{% url 'telegram_bot:dashboard_link' %}{{ lang_query }}" class="dash-form card-form telegram-link-form">
+                    {% csrf_token %}
+                    <input type="hidden" name="lang" value="{{ lang }}">
+                    <input type="hidden" name="telegram_token" value="{{ telegram_link.token }}">
+                    <label class="field-label" for="id_dashboard_telegram_code">{{ t.dashboard_telegram_code }}</label>
+                    <input
+                      id="id_dashboard_telegram_code"
+                      name="telegram_code"
+                      type="text"
+                      inputmode="numeric"
+                      maxlength="6"
+                      autocomplete="one-time-code"
+                      placeholder="{{ t.dashboard_telegram_code_placeholder }}"
+                      required
+                    />
+                    <div class="settings-actions">
+                      <button class="btn solid" type="submit">{{ t.dashboard_telegram_link_button }}</button>
+                    </div>
+                  </form>
+
+                  {% if telegram_account %}
+                    <form method="post" action="{% url 'telegram_bot:dashboard_unlink' %}{{ lang_query }}" class="telegram-unlink-form">
+                      {% csrf_token %}
+                      <input type="hidden" name="lang" value="{{ lang }}">
+                      <button class="btn ghost" type="submit">{{ t.dashboard_telegram_unlink_button }}</button>
+                    </form>
+                  {% endif %}
+                {% else %}
+                  <p class="feedback-alert error">{{ t.dashboard_telegram_bot_missing }}</p>
+                {% endif %}
+              </div>
+            </div>
+
+            <div class="settings-column">
+              <div class="dash-section-head">
+                <div>
+                  <p class="eyebrow">{{ t.dashboard_security }}</p>
+                  <h3 class="dash-settings-title">{{ t.dashboard_password_access }}</h3>
+                </div>
+              </div>
+              <form method="post" class="dash-form card-form">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="change_password" />
+                <label class="field-label" for="id_old_password">{{ t.dashboard_old_password }}</label>
+                {{ password_form.old_password }}
+                <label class="field-label" for="id_new_password1">{{ t.dashboard_new_password }}</label>
+                {{ password_form.new_password1 }}
+                <label class="field-label" for="id_new_password2">{{ t.dashboard_new_password_confirm }}</label>
+                {{ password_form.new_password2 }}
+                <div class="settings-actions">
+                  <button class="btn solid" type="submit">{{ t.dashboard_save_password }}</button>
+                </div>
+                {% if password_form.errors %}
+                  <p class="feedback-alert error">{{ password_form.errors|join:", " }}</p>
+                {% elif password_success %}
+                  <p class="feedback-alert success">{{ t.dashboard_password_updated }}</p>
+                {% endif %}
+              </form>
+            </div>
+          </div>
+
+          <div class="account-logout-panel">
+            <a class="btn danger" href="{% url 'account_logout' %}{{ lang_query }}">{{ t.logout }}</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+{% endblock %}

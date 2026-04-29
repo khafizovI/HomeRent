@@ -1,0 +1,22 @@
+{% extends "admin/change_form.html" %}
+
+{% block after_related_objects %}
+{{ block.super }}
+{% if original %}
+<div class="module aligned">
+  <h2>Quick reply</h2>
+  <form method="post" action="{{ reply_url }}">
+    {% csrf_token %}
+    <div class="form-row">
+      <div style="width: 100%;">
+        <textarea name="reply_message" rows="5" style="width: 100%; min-height: 120px; box-sizing: border-box;"
+          placeholder="Write your reply to the user" required></textarea>
+      </div>
+    </div>
+    <div class="submit-row">
+      <input type="submit" value="Send reply" class="default" />
+    </div>
+  </form>
+</div>
+{% endif %}
+{% endblock %}

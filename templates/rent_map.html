@@ -1,0 +1,397 @@
+{% extends "base.html" %}
+{% block title %}HomeRentUz | {{ t.rent_map_title }}{% endblock %}
+
+{% block extra_head %}
+  {{ block.super }}
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+{% endblock %}
+
+{% block content %}
+  <section class="rent-map-page">
+    <div class="container">
+      <div class="rent-map-page-head">
+        <div>
+          <p class="eyebrow">{{ t.nav_rent }}</p>
+          <h1 class="section-title">{{ t.rent_map_title }}</h1>
+          <p class="section-subtitle">{{ t.rent_map_page_sub }}</p>
+        </div>
+        <a class="btn ghost" href="{% url 'rent' %}{{ list_query }}">{{ t.rent_map_back_list }}</a>
+      </div>
+
+      <div class="rent-map-stage">
+        <aside class="rent-map-sidebar">
+          <div class="rent-map-sidebar-head">
+            <div>
+              <span class="section-chip">{{ total }}</span>
+              <h2>{{ t.rent_map_choose_title }}</h2>
+              <p>{{ t.rent_map_choose_sub }}</p>
+            </div>
+            <button id="rent-map-locate" class="btn ghost outline small" type="button">
+              {% if lang == "uz" %}
+                Mening joylashuvim
+              {% elif lang == "ru" %}
+                Моё местоположение
+              {% else %}
+                Use my location
+              {% endif %}
+            </button>
+          </div>
+
+          <div id="rent-map-list" class="rent-map-list">
+            <div class="empty-state">
+              {% if lang == "uz" %}
+                Sizga yaqin uylar aniqlanmoqda...
+              {% elif lang == "ru" %}
+                Ищем жильё рядом с вами...
+              {% else %}
+                Finding rentals near you...
+              {% endif %}
+            </div>
+          </div>
+
+          <noscript>
+            <div class="rent-map-list">
+              {% if listings %}
+                {% for listing in listings %}
+                  <button class="rent-map-card" type="button" data-listing-id="{{ listing.pk }}">
+                    <img src="{{ listing.image }}" alt="{{ listing.title }}" loading="lazy" />
+                    <div class="rent-map-card-copy">
+                      <strong>{{ listing.title }}</strong>
+                      <p>${{ listing.price }}/month</p>
+                      <span class="rent-map-place">
+                        {% if listing.location %}
+                          {{ listing.location }}
+                        {% else %}
+                          {{ listing.district }}, {{ listing.metro }}
+                        {% endif %}
+                      </span>
+                    </div>
+                  </button>
+                {% endfor %}
+              {% else %}
+                <div class="empty-state">{{ t.no_results }}</div>
+              {% endif %}
+            </div>
+          </noscript>
+        </aside>
+
+        <section class="rent-map-board">
+          <div id="rent-map-page" class="rent-map-page-canvas" aria-label="{{ t.rent_map_title }}"></div>
+          <p id="rent-map-status" class="rent-map-status">{{ t.rent_map_loading }}</p>
+        </section>
+      </div>
+    </div>
+  </section>
+
+  {{ map_listings|json_script:"rent-map-data" }}
+{% endblock %}
+
+{% block extra_scripts %}
+  {{ block.super }}
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script>
+    (function () {
+      const mapEl = document.getElementById("rent-map-page");
+      const dataEl = document.getElementById("rent-map-data");
+      const statusEl = document.getElementById("rent-map-status");
+      const listEl = document.getElementById("rent-map-list");
+      const locateBtn = document.getElementById("rent-map-locate");
+      if (!mapEl || !dataEl || !statusEl || !listEl || !window.L) return;
+
+      const mapListings = JSON.parse(dataEl.textContent || "[]");
+      const defaultCenter = [41.311081, 69.240562];
+      const map = L.map(mapEl, { zoomControl: true }).setView(defaultCenter, 11);
+      const markers = new Map();
+      const bounds = [];
+      let preloadPromise = null;
+      let userMarker = null;
+      let renderedListings = [];
+
+      const locatingText =
+        {% if lang == "uz" %}
+          "Sizga yaqin uylar aniqlanmoqda..."
+        {% elif lang == "ru" %}
+          "Ищем жильё рядом с вами..."
+        {% else %}
+          "Finding rentals near you..."
+        {% endif %};
+      const nearbyReadyText =
+        {% if lang == "uz" %}
+          "Hozir sizga eng yaqin uylar ko'rsatilmoqda."
+        {% elif lang == "ru" %}
+          "Показываем жильё ближе всего к вашему текущему местоположению."
+        {% else %}
+          "Showing homes closest to your current location."
+        {% endif %};
+      const fallbackText =
+        {% if lang == "uz" %}
+          "Joylashuv olinmadi. Xaritadagi barcha uylar ko'rsatilmoqda."
+        {% elif lang == "ru" %}
+          "Не удалось получить геолокацию. Показываем все варианты на карте."
+        {% else %}
+          "Location is unavailable. Showing all mapped rentals."
+        {% endif %};
+      const unsupportedText =
+        {% if lang == "uz" %}
+          "Brauzer joylashuvni qo'llab-quvvatlamaydi."
+        {% elif lang == "ru" %}
+          "Браузер не поддерживает геолокацию."
+        {% else %}
+          "This browser does not support location access."
+        {% endif %};
+      const youAreHereText =
+        {% if lang == "uz" %}
+          "Siz shu yerdasiz"
+        {% elif lang == "ru" %}
+          "Вы здесь"
+        {% else %}
+          "You are here"
+        {% endif %};
+      const noResultsText = "{{ t.no_results|escapejs }}";
+      const openListingText = "{{ t.rent_map_open_listing|escapejs }}";
+
+      L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", {
+        subdomains: "abcd",
+        maxZoom: 20,
+        attribution: "&copy; OpenStreetMap contributors &copy; CARTO",
+      }).addTo(map);
+
+      function escapeHtml(value) {
+        return String(value || "")
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;")
+          .replaceAll('"', "&quot;")
+          .replaceAll("'", "&#39;");
+      }
+
+      function getCards() {
+        return Array.from(listEl.querySelectorAll(".rent-map-card"));
+      }
+
+      function setActiveCard(listingId) {
+        getCards().forEach((card) => {
+          card.classList.toggle("active", card.dataset.listingId === String(listingId));
+        });
+      }
+
+      function formatDistance(meters) {
+        if (!Number.isFinite(meters)) return "";
+        if (meters < 1000) return `${Math.round(meters)} m`;
+        const kilometers = meters / 1000;
+        return kilometers < 10 ? `${kilometers.toFixed(1)} km` : `${Math.round(kilometers)} km`;
+      }
+
+      function haversineMeters(lat1, lng1, lat2, lng2) {
+        const toRad = (value) => (value * Math.PI) / 180;
+        const earthRadius = 6371000;
+        const dLat = toRad(lat2 - lat1);
+        const dLng = toRad(lng2 - lng1);
+        const a =
+          Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+          Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
+          Math.sin(dLng / 2) * Math.sin(dLng / 2);
+        return 2 * earthRadius * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      }
+
+      function popupHtml(item) {
+        return `
+          <div class="map-popup">
+            <img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.title)}" />
+            <div>
+              <strong>${escapeHtml(item.title)}</strong>
+              <p>$${escapeHtml(item.price)}/month</p>
+              <span>${escapeHtml(item.location || item.district)}</span>
+              <a href="${escapeHtml(item.url)}">${escapeHtml(openListingText)}</a>
+            </div>
+          </div>
+        `;
+      }
+
+      async function geocode(item) {
+        if (!item.query) return null;
+        const response = await fetch(
+          `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q=${encodeURIComponent(item.query)}`
+        );
+        if (!response.ok) return null;
+        const data = await response.json();
+        if (!data.length) return null;
+        return [parseFloat(data[0].lat), parseFloat(data[0].lon)];
+      }
+
+      function createMarker(item, lat, lng) {
+        const marker = L.marker([lat, lng]).addTo(map);
+        marker.bindPopup(popupHtml(item));
+        marker.on("click", () => setActiveCard(item.id));
+        markers.set(String(item.id), marker);
+        bounds.push([lat, lng]);
+      }
+
+      async function ensureMarker(item) {
+        if (markers.has(String(item.id))) return markers.get(String(item.id));
+        let lat = item.lat;
+        let lng = item.lng;
+        if (lat == null || lng == null) {
+          try {
+            const coords = await geocode(item);
+            if (coords) {
+              lat = coords[0];
+              lng = coords[1];
+            }
+          } catch (error) {
+            return null;
+          }
+        }
+        if (lat == null || lng == null) return null;
+        item.lat = lat;
+        item.lng = lng;
+        createMarker(item, lat, lng);
+        return markers.get(String(item.id));
+      }
+
+      function renderCards(items) {
+        renderedListings = items;
+        if (!items.length) {
+          listEl.innerHTML = `<div class="empty-state">${escapeHtml(noResultsText)}</div>`;
+          return;
+        }
+        listEl.innerHTML = items.map((item) => {
+          const place = item.location || item.district || "";
+          const distance = item.distanceText
+            ? `<span class="rent-map-distance">${escapeHtml(item.distanceText)}</span>`
+            : "";
+          return `
+            <button class="rent-map-card" type="button" data-listing-id="${escapeHtml(item.id)}">
+              <img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.title)}" loading="lazy" />
+              <div class="rent-map-card-copy">
+                <strong>${escapeHtml(item.title)}</strong>
+                <p>$${escapeHtml(item.price)}/month</p>
+                <span class="rent-map-place">${escapeHtml(place)}</span>
+                ${distance}
+              </div>
+            </button>
+          `;
+        }).join("");
+      }
+
+      async function preloadMarkers() {
+        if (!preloadPromise) {
+          preloadPromise = (async () => {
+            for (const item of mapListings) {
+              await ensureMarker(item);
+            }
+          })();
+        }
+        await preloadPromise;
+      }
+
+      function showUserMarker(lat, lng) {
+        if (userMarker) {
+          userMarker.setLatLng([lat, lng]);
+          return;
+        }
+        userMarker = L.circleMarker([lat, lng], {
+          radius: 9,
+          color: "#2563eb",
+          weight: 3,
+          fillColor: "#93c5fd",
+          fillOpacity: 1,
+        }).addTo(map);
+        userMarker.bindPopup(youAreHereText);
+      }
+
+      function focusNearby(lat, lng, items) {
+        const nearestPoints = items
+          .filter((item) => item.lat != null && item.lng != null)
+          .slice(0, 8)
+          .map((item) => [item.lat, item.lng]);
+        if (!nearestPoints.length) {
+          map.setView([lat, lng], 13);
+          return;
+        }
+        map.fitBounds([[lat, lng], ...nearestPoints], { padding: [36, 36] });
+      }
+
+      async function showFallback(message) {
+        await preloadMarkers();
+        renderCards(mapListings.slice());
+        if (bounds.length) {
+          map.fitBounds(bounds, { padding: [30, 30] });
+        }
+        if (mapListings.length) {
+          setActiveCard(mapListings[0].id);
+        }
+        statusEl.textContent = message;
+      }
+
+      async function showNearby(lat, lng) {
+        locateBtn.disabled = true;
+        statusEl.textContent = locatingText;
+        showUserMarker(lat, lng);
+        await preloadMarkers();
+
+        const sorted = mapListings
+          .map((item) => {
+            const distance = item.lat != null && item.lng != null
+              ? haversineMeters(lat, lng, item.lat, item.lng)
+              : Number.POSITIVE_INFINITY;
+            return {
+              ...item,
+              distance,
+              distanceText: Number.isFinite(distance) ? formatDistance(distance) : "",
+            };
+          })
+          .sort((a, b) => a.distance - b.distance || a.price - b.price);
+
+        renderCards(sorted);
+        if (sorted.length) {
+          setActiveCard(sorted[0].id);
+        }
+        focusNearby(lat, lng, sorted);
+        statusEl.textContent = nearbyReadyText;
+        locateBtn.disabled = false;
+      }
+
+      function requestUserLocation() {
+        if (!navigator.geolocation) {
+          showFallback(unsupportedText);
+          return;
+        }
+        locateBtn.disabled = true;
+        statusEl.textContent = locatingText;
+        navigator.geolocation.getCurrentPosition(
+          ({ coords }) => {
+            showNearby(coords.latitude, coords.longitude);
+          },
+          () => {
+            locateBtn.disabled = false;
+            showFallback(fallbackText);
+          },
+          {
+            enableHighAccuracy: true,
+            timeout: 8000,
+            maximumAge: 300000,
+          }
+        );
+      }
+
+      listEl.addEventListener("click", async (event) => {
+        const card = event.target.closest(".rent-map-card");
+        if (!card) return;
+        const item = renderedListings.find((entry) => String(entry.id) === card.dataset.listingId);
+        if (!item) return;
+        const marker = await ensureMarker(item);
+        if (!marker) return;
+        setActiveCard(item.id);
+        map.flyTo(marker.getLatLng(), 14, { duration: 0.6 });
+        marker.openPopup();
+      });
+
+      if (locateBtn) {
+        locateBtn.addEventListener("click", requestUserLocation);
+      }
+
+      requestUserLocation();
+    })();
+  </script>
+{% endblock %}

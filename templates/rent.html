@@ -1,0 +1,216 @@
+{% extends "base.html" %}
+{% block title %}HomeRentUz | Rent{% endblock %}
+{% block content %}
+  <section class="rent-section">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <h1 class="section-title">{{ t.available_title }}</h1>
+          <p class="section-subtitle">{{ t.available_sub }}</p>
+        </div>
+        <div class="showing">Showing {{ total }} properties</div>
+      </div>
+
+      <div class="rent-layout">
+        <aside class="filters-card">
+          <form id="filters-form" method="get">
+            <input type="hidden" name="lang" value="{{ lang }}" />
+            <header class="filters-header">
+              <div class="filter-icon" aria-hidden="true">F</div>
+              <div>
+                <p class="filters-title">{{ t.filters_title }}</p>
+                <p class="filters-subtitle">{{ t.filters_sub }}</p>
+              </div>
+            </header>
+
+            <label class="input-label" for="q">{{ t.rent_search }}</label>
+            <div class="input-field">
+              <input id="q" name="q" type="text" placeholder="{{ t.rent_search_placeholder }}" value="{{ filters.q }}" />
+            </div>
+
+            <label class="input-label" for="district">{{ t.district }}</label>
+            <div class="input-field">
+              <input
+                id="district"
+                name="district"
+                type="text"
+                placeholder="{{ t.all_districts }}"
+                value="{{ filters.district }}"
+              />
+            </div>
+
+            <label class="input-label" for="floor">{{ t.rent_floor }}</label>
+            <div class="input-field">
+              <input id="floor" name="floor" type="number" min="1" placeholder="{{ t.rent_floor_placeholder }}" value="{{ filters.floor }}" />
+            </div>
+
+            <label class="input-label">{{ t.price_range }}</label>
+            <div class="price-row">
+              <div class="input-field">
+                <input type="number" id="minPrice" name="minPrice" min="0" placeholder="Min" value="{{ filters.min_price }}" />
+              </div>
+              <div class="input-field">
+                <input type="number" id="maxPrice" name="maxPrice" min="0" placeholder="Max" value="{{ filters.max_price }}" />
+              </div>
+            </div>
+
+            <label class="input-label">{{ t.rent_area }}</label>
+            <div class="price-row">
+              <div class="input-field">
+                <input type="number" id="minArea" name="minArea" min="0" placeholder="Min" value="{{ filters.min_area }}" />
+              </div>
+              <div class="input-field">
+                <input type="number" id="maxArea" name="maxArea" min="0" placeholder="Max" value="{{ filters.max_area }}" />
+              </div>
+            </div>
+
+            <label class="input-label">{{ t.rooms }}</label>
+            <div class="room-chips">
+              <label class="chip">
+                <input type="radio" name="rooms" value="1" {% if filters.rooms == '1' %}checked{% endif %} />
+                <span>1</span>
+              </label>
+              <label class="chip">
+                <input type="radio" name="rooms" value="2" {% if filters.rooms == '2' %}checked{% endif %} />
+                <span>2</span>
+              </label>
+              <label class="chip">
+                <input type="radio" name="rooms" value="3" {% if filters.rooms == '3' %}checked{% endif %} />
+                <span>3</span>
+              </label>
+              <label class="chip">
+                <input type="radio" name="rooms" value="4" {% if filters.rooms == '4' %}checked{% endif %} />
+                <span>4+</span>
+              </label>
+              <label class="chip">
+                <input type="radio" name="rooms" value="" {% if not filters.rooms %}checked{% endif %} />
+                <span>{{ t.rent_any }}</span>
+              </label>
+            </div>
+
+            <label class="checkbox">
+              <input type="checkbox" id="verifiedOnly" name="verifiedOnly" {% if filters.verified_only %}checked{% endif %} />
+              <span>{{ t.only_verified }}</span>
+            </label>
+
+            <label class="input-label" for="sort">{{ t.rent_sort_by }}</label>
+            <div class="input-field">
+              <select id="sort" name="sort">
+                <option value="newest" {% if filters.sort == 'newest' %}selected{% endif %}>{{ t.rent_sort_newest }}</option>
+                <option value="price_asc" {% if filters.sort == 'price_asc' %}selected{% endif %}>{{ t.rent_sort_price_asc }}</option>
+                <option value="price_desc" {% if filters.sort == 'price_desc' %}selected{% endif %}>{{ t.rent_sort_price_desc }}</option>
+                <option value="area_desc" {% if filters.sort == 'area_desc' %}selected{% endif %}>{{ t.rent_sort_area_desc }}</option>
+              </select>
+            </div>
+
+            <button class="btn solid full" type="submit">{{ t.apply_filters }}</button>
+          </form>
+        </aside>
+
+        <section class="listings-area" aria-live="polite">
+          <div class="rent-map-shell">
+            <div class="rent-map-head">
+              <div>
+                <h2 class="rent-map-title">{{ t.rent_map_title }}</h2>
+                <p class="rent-map-sub">{{ t.rent_map_sub }}</p>
+              </div>
+              <a class="btn ghost outline" href="{% url 'rent_map' %}{{ map_query }}">{{ t.rent_map_view }}</a>
+            </div>
+          </div>
+
+          <div class="listings-grid">
+            {% if listings %}
+              {% for listing in listings %}
+                <article class="listing-card {% if listing.promotion_name %}featured{% endif %}">
+                  <div class="listing-media">
+                    <img src="{{ listing.image }}" alt="{{ listing.title }}" loading="lazy" />
+                    {% if listing.verified_owner %}
+                      <span class="badge">{{ t.badge_verified_owner }}</span>
+                    {% endif %}
+                    {% if listing.promotion_name %}
+                      <span class="listing-promo-badge">{{ t.dashboard_promo_featured }} • {{ listing.promotion_name }}</span>
+                    {% endif %}
+                  </div>
+                  <div class="listing-body">
+                    <p class="price">${{ listing.price }}/month</p>
+                    <p class="location">
+                      {% if listing.location %}
+                        {{ listing.location }}
+                      {% else %}
+                        {{ listing.district }}, {{ listing.metro }}
+                      {% endif %}
+                    </p>
+                    <div class="meta">
+                      <span>{{ listing.area }} m2</span>
+                      <span>{{ listing.rooms }} rooms</span>
+                    </div>
+                    {% if listing.promotion_name and listing.promotion_ends_at %}
+                      <p class="listing-promo-note">{{ t.dashboard_promo_live_until }}: {{ listing.promotion_ends_at|date:"d M H:i" }}</p>
+                    {% endif %}
+                    <div class="listing-actions">
+                      <a class="card-btn" href="{% url 'listing_detail' listing.pk %}{{ lang_query }}">{{ t.view_rentals }}</a>
+                      {% if user.is_authenticated %}
+                        <form method="post" action="{% url 'toggle_wish' listing.pk %}{{ lang_query }}">
+                          {% csrf_token %}
+                          <button
+                            class="wish-icon-btn {% if listing.pk in wished_ids %}saved{% endif %}"
+                            type="submit"
+                            aria-label="{% if listing.pk in wished_ids %}{{ t.saved }}{% else %}{{ t.save }}{% endif %}"
+                          >
+                            {% if listing.pk in wished_ids %}♥{% else %}♡{% endif %}
+                          </button>
+                        </form>
+                      {% endif %}
+                    </div>
+                  </div>
+                </article>
+              {% endfor %}
+            {% else %}
+              <p class="empty-state">{{ t.no_results }}</p>
+            {% endif %}
+          </div>
+          {% if page_obj.has_other_pages %}
+            <nav class="pagination rent-pagination" aria-label="Listings pagination">
+              {% if page_obj.has_previous %}
+                <a class="pagination-link" href="?{% if page_query %}{{ page_query }}&{% endif %}page={{ page_obj.previous_page_number }}">{{ t.pagination_prev }}</a>
+              {% endif %}
+              <span class="pagination-current">{{ t.pagination_page }} {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+              {% if page_obj.has_next %}
+                <a class="pagination-link" href="?{% if page_query %}{{ page_query }}&{% endif %}page={{ page_obj.next_page_number }}">{{ t.pagination_next }}</a>
+              {% endif %}
+            </nav>
+          {% endif %}
+        </section>
+      </div>
+    </div>
+  </section>
+  <script>
+    (function () {
+      const form = document.getElementById("filters-form");
+      if (!form) return;
+
+      const autoSubmit = () => form.requestSubmit();
+
+      ["q", "floor", "minPrice", "maxPrice", "minArea", "maxArea"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.addEventListener("change", autoSubmit);
+        el.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            autoSubmit();
+          }
+        });
+      });
+
+      const extras = [
+        document.getElementById("district"),
+        document.getElementById("verifiedOnly"),
+        document.getElementById("sort"),
+        ...document.querySelectorAll(".room-chips input"),
+      ].filter(Boolean);
+
+      extras.forEach((el) => el.addEventListener("change", autoSubmit));
+    })();
+  </script>
+{% endblock %}

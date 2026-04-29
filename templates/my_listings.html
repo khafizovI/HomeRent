@@ -1,0 +1,402 @@
+{% extends "base.html" %}
+{% load static rentals_extras %}
+{% block title %}HomeRentUz | {{ t.my_listings }}{% endblock %}
+{% block extra_head %}
+  <style>
+    .post-toast {
+      position: fixed;
+      top: 24px;
+      right: 24px;
+      width: min(390px, calc(100vw - 28px));
+      padding: 14px 16px;
+      border-radius: 16px;
+      border: 1px solid rgba(34, 197, 94, 0.25);
+      background: rgba(255, 255, 255, 0.98);
+      box-shadow: 0 18px 34px rgba(15, 23, 42, 0.16);
+      z-index: 80;
+      animation: fadeUp 0.22s ease;
+    }
+
+    .post-toast.hide {
+      opacity: 0;
+      transform: translateY(-8px);
+      transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+
+    .post-toast-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      color: #15803d;
+    }
+
+    .post-toast-text {
+      margin: 8px 0 0;
+      color: var(--text-main);
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    .post-toast-close {
+      border: none;
+      background: #f1f5f9;
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
+      font-size: 18px;
+      line-height: 1;
+      cursor: pointer;
+      color: #334155;
+    }
+    @media (max-width: 640px) {
+      .post-toast {
+        top: 16px;
+        left: 12px;
+        right: 12px;
+        width: auto;
+      }
+    }
+  </style>
+{% endblock %}
+
+{% block content %}
+  {% if verification_success %}
+    <div id="verification-success-toast" class="post-toast" role="status" aria-live="polite">
+      <div class="post-toast-head">
+        <strong>HomeRentUz</strong>
+        <button id="verification-success-toast-close" class="post-toast-close" type="button" aria-label="Close notification">&times;</button>
+      </div>
+      <p class="post-toast-text">{{ verification_submission_message }}</p>
+    </div>
+  {% endif %}
+
+  <section class="dashboard-hero">
+    <div class="container dashboard-hero-shell">
+      <div class="dashboard-hero-inner">
+        <div>
+          <p class="eyebrow">{{ t.my_listings }}</p>
+          <h1 class="hero-title">{{ t.my_listings_title }}</h1>
+          <p class="hero-sub">{{ t.my_listings_sub }}</p>
+        </div>
+        <div class="dashboard-actions">
+          <a class="btn ghost" href="{% url 'post' %}{{ lang_query }}">{{ t.post }}</a>
+          <a class="btn solid" href="{% url 'rent' %}{{ lang_query }}">{{ t.view_rentals }}</a>
+        </div>
+      </div>
+
+      <div class="dashboard-summary-grid">
+        <article class="summary-tile">
+          <span class="summary-label">{{ t.dashboard_summary_listings }}</span>
+          <strong>{{ listings|length }}</strong>
+          <p>{{ t.dashboard_summary_listings_sub }}</p>
+        </article>
+        <article class="summary-tile">
+          <span class="summary-label">{{ t.dashboard_summary_viewings }}</span>
+          <strong>{{ viewing_request_count }}</strong>
+          <p>{{ t.dashboard_summary_viewings_sub }}</p>
+        </article>
+        <article class="summary-tile">
+          <span class="summary-label">{{ t.dashboard_summary_promotions }}</span>
+          <strong>{{ active_promo_count }}</strong>
+          <p>{{ t.dashboard_summary_promotions_sub }}</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="dashboard-section">
+    <div class="container">
+      {% if promo_success %}
+        <div class="feedback-alert success">{{ promo_message }}</div>
+      {% elif promo_error %}
+        <div class="feedback-alert error">{{ promo_error }}</div>
+      {% endif %}
+
+      <div class="dash-card dashboard-settings-cta">
+        <div class="dashboard-settings-copy">
+          <p class="eyebrow">{{ t.account_settings }}</p>
+          <h2 class="dash-settings-title">{{ t.dashboard_settings_title }}</h2>
+          <p class="dash-hint">{{ t.dashboard_settings_sub }}</p>
+        </div>
+        <div class="dashboard-settings-actions">
+          <a class="btn solid" href="{% url 'account_settings' %}{{ lang_query }}">{{ t.dashboard_settings_button }}</a>
+        </div>
+      </div>
+
+      <div class="dash-section-head section-spaced">
+        <div>
+          <p class="eyebrow">{{ t.dashboard_listings_section }}</p>
+          <h3 class="dash-settings-title">{{ t.dashboard_pipeline_title }}</h3>
+        </div>
+        <span class="section-chip">{{ t.dashboard_pipeline_chip }}</span>
+      </div>
+
+      <div class="dashboard-grid dashboard-secondary">
+        <section class="dash-card wide" id="owner-verification">
+          <div class="dash-section-head">
+            <div>
+              <p class="eyebrow">{{ t.dashboard_verification_chip }}</p>
+              <h3 class="dash-settings-title">{{ t.verification_title }}</h3>
+              <p class="dash-hint">{{ t.verification_sub }}</p>
+            </div>
+          </div>
+          <div class="verification-grid">
+            <form method="post" enctype="multipart/form-data" class="reply-form">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="upload_verification_document" />
+              <label class="field-label" for="document_type">{{ t.verification_doc_type }}</label>
+              <select id="document_type" name="document_type" class="dark-select" required>
+                <option value="">{{ t.verification_doc_type }}</option>
+                {% for value, label in verification_document_types %}
+                  <option value="{{ value }}">
+                    {% if value == "passport" %}
+                      {{ t.verification_doc_passport }}
+                    {% elif value == "property" %}
+                      {{ t.verification_doc_property }}
+                    {% else %}
+                      {{ t.verification_doc_contract }}
+                    {% endif %}
+                  </option>
+                {% endfor %}
+              </select>
+              <label class="field-label" for="listing_id">{{ t.verification_doc_listing }}</label>
+              <select id="listing_id" name="listing_id" class="dark-select">
+                <option value="">{{ t.verification_doc_optional_listing }}</option>
+                {% for item in listings %}
+                  <option value="{{ item.id }}">{{ item.title }}</option>
+                {% endfor %}
+              </select>
+              <label class="field-label" for="document_file">{{ t.verification_doc_file }}</label>
+              <input id="document_file" name="document_file" type="file" accept=".pdf,image/*" required />
+              <label class="field-label" for="note">{{ t.verification_doc_note }}</label>
+              <textarea id="note" name="note" rows="3" placeholder="{{ t.verification_doc_note }}"></textarea>
+              <button class="btn solid" type="submit">{{ t.verification_upload }}</button>
+              {% if verification_error %}
+                <p class="feedback-alert error">{{ verification_error }}</p>
+              {% endif %}
+            </form>
+
+            <div class="verification-history">
+              <p class="contact-title">{{ t.verification_history }}</p>
+              {% for doc in verification_docs %}
+                <div class="request-item">
+                  <strong>
+                    {% if doc.document_type == "passport" %}
+                      {{ t.verification_doc_passport }}
+                    {% elif doc.document_type == "property" %}
+                      {{ t.verification_doc_property }}
+                    {% else %}
+                      {{ t.verification_doc_contract }}
+                    {% endif %}
+                  </strong>
+                  <span class="status-pill {% if doc.status == 'approved' %}approved{% elif doc.status == 'rejected' %}declined{% else %}pending{% endif %}">
+                    {% if doc.status == "approved" %}
+                      {{ t.verification_status_approved }}
+                    {% elif doc.status == "rejected" %}
+                      {{ t.verification_status_rejected }}
+                    {% else %}
+                      {{ t.verification_status_pending }}
+                    {% endif %}
+                  </span>
+                  {% if doc.listing %}
+                    <p>{{ doc.listing.title }}</p>
+                  {% endif %}
+                  {% if doc.admin_note %}
+                    <p>{{ doc.admin_note }}</p>
+                  {% endif %}
+                  <a class="link" href="{{ doc.document_file.url }}" target="_blank" rel="noopener">{{ t.verification_doc_file }}</a>
+                </div>
+              {% empty %}
+                <p class="dash-hint">{{ t.verification_no_docs }}</p>
+              {% endfor %}
+            </div>
+          </div>
+        </section>
+      </div>
+
+      {% if listings %}
+        <div class="dashboard-grid">
+          {% for item in listings %}
+            <article class="dash-card listing-dashboard-card">
+              <div class="listing-dashboard-media">
+                <img src="{{ item.main_image }}" alt="{{ item.title }}" loading="lazy" />
+                <div class="listing-dashboard-overlay">
+                  <span class="listing-dashboard-status-pill {% if item.status_code == 'accepted' %}accepted{% elif item.status_code == 'declined' %}declined{% else %}pending{% endif %}">
+                    {% if item.status_code == "pending" %}
+                      {{ t.dashboard_pending }}
+                    {% elif item.status_code == "accepted" %}
+                      {{ t.dashboard_status_accepted }}
+                    {% elif item.status_code == "declined" %}
+                      {{ t.dashboard_status_declined }}
+                    {% else %}
+                      {{ item.status }}
+                    {% endif %}
+                  </span>
+                  {% if item.verified_owner %}
+                    <span class="listing-dashboard-badge">{{ t.dashboard_owner_verified }}</span>
+                  {% endif %}
+                </div>
+              </div>
+              <div class="dash-card-header listing-dashboard-head">
+                <div class="dash-avatar">{{ item.title|default:"?"|slice:":1"|upper }}</div>
+                <div class="listing-dashboard-copy">
+                  <p class="dash-title">{{ item.title|default:"(untitled)" }}</p>
+                  <p class="dash-meta">{{ item.district }} • ${{ item.price }}</p>
+                </div>
+                <div class="listing-dashboard-view-chip" aria-label="{{ item.view_count }} {{ t.dashboard_listing_views }}">
+                  <span class="listing-dashboard-view-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" role="presentation">
+                      <path d="M1.5 12s3.9-6.75 10.5-6.75S22.5 12 22.5 12s-3.9 6.75-10.5 6.75S1.5 12 1.5 12Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
+                      <circle cx="12" cy="12" r="3.25" stroke="currentColor" stroke-width="1.8"></circle>
+                    </svg>
+                  </span>
+                  <strong>{{ item.view_count }}</strong>
+                </div>
+              </div>
+              <div class="dash-card-body">
+                <div class="listing-dashboard-facts">
+                  <span>{{ item.rooms }} {{ t.dashboard_listing_rooms }}</span>
+                  <span>{{ item.area }} {{ t.dashboard_listing_area }}</span>
+                  {% if item.floor and item.total_floors %}
+                    <span>{{ t.dashboard_listing_floor }} {{ item.floor }}/{{ item.total_floors }}</span>
+                  {% endif %}
+                </div>
+                <p class="dash-updated">{{ t.my_listings_updated }}: {{ item.updated|date:"d M, Y H:i" }}</p>
+                {% if item.owner_verification_note %}
+                  <p class="dash-hint">{{ item.owner_verification_note }}</p>
+                {% endif %}
+                {% if item.moderation_note %}
+                  <p class="dash-hint">{{ item.moderation_note }}</p>
+                {% endif %}
+
+                <div class="listing-promo-panel {% if item.promotion_name %}live{% endif %}">
+                  <div class="listing-promo-head">
+                    <strong>{{ t.dashboard_promo_title }}</strong>
+                    {% if item.promotion_name %}
+                      <span class="listing-promo-live">{{ item.promotion_name }}</span>
+                    {% endif %}
+                  </div>
+                  {% if item.can_promote %}
+                    <p class="dash-hint">
+                      {% if item.promotion_name and item.promotion_ends_at %}
+                        {{ t.dashboard_promo_live_until }}: {{ item.promotion_ends_at|date:"d M Y H:i" }}
+                      {% else %}
+                        {{ t.dashboard_promo_sub }}
+                      {% endif %}
+                    </p>
+                    <div class="listing-promo-plan-grid">
+                      {% for plan in promotion_plans %}
+                        <form method="post" class="listing-promo-plan">
+                          {% csrf_token %}
+                          <input type="hidden" name="action" value="activate_promotion" />
+                          <input type="hidden" name="listing_id" value="{{ item.id }}" />
+                          <input type="hidden" name="plan_id" value="{{ plan.id }}" />
+                          <span class="listing-promo-plan-name">{{ plan.name }}</span>
+                          <strong>{{ plan.price_uzs }} {{ t.dashboard_promo_price_label }}</strong>
+                          <span>{{ plan.duration_days }} {{ t.dashboard_promo_days }}</span>
+                          <button class="card-btn" type="submit">{{ t.dashboard_promo_buy }}</button>
+                        </form>
+                      {% endfor %}
+                    </div>
+                  {% else %}
+                    <p class="dash-hint">{{ t.dashboard_promo_locked }}</p>
+                    <div class="listing-promo-locked-actions">
+                      <a class="card-btn muted listing-promo-buy-locked" href="#owner-verification">{{ t.dashboard_promo_buy }}</a>
+                      <span>{{ t.dashboard_promo_verify_first }}</span>
+                    </div>
+                  {% endif %}
+                </div>
+              </div>
+              <div class="dash-actions">
+                {% if item.can_preview %}
+                  <a class="card-btn" href="{% url 'listing_detail' item.id %}{{ lang_query }}">{{ t.dashboard_preview }}</a>
+                {% endif %}
+                <a class="card-btn muted" href="{% url 'edit_listing' item.id %}{{ lang_query }}">{{ t.dashboard_edit }}</a>
+                <form method="post" action="{% url 'delete_listing' item.id %}{{ lang_query }}" class="inline-form">
+                  {% csrf_token %}
+                  <button class="card-btn danger-btn" type="submit">{{ t.dashboard_delete }}</button>
+                </form>
+              </div>
+            </article>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="empty-state">
+          <p>{{ t.my_listings_empty }}</p>
+          <a class="btn solid" href="{% url 'post' %}{{ lang_query }}">{{ t.my_listings_cta }}</a>
+        </div>
+      {% endif %}
+
+      <div class="dashboard-grid dashboard-secondary">
+        <section class="dash-card wide">
+          <div class="dash-section-head">
+            <div>
+              <p class="eyebrow">{{ t.dashboard_support_chip }}</p>
+              <h3 class="dash-settings-title">{{ t.dashboard_support_title }}</h3>
+              <p class="dash-hint">{{ t.dashboard_support_sub }}</p>
+            </div>
+            {% if support_unread_count %}
+              <span class="section-chip">{{ t.dashboard_support_unread }}: {{ support_unread_count }}</span>
+            {% endif %}
+          </div>
+          <div class="support-card-actions">
+            <a class="btn ghost" href="{% url 'admin_chat' %}{{ lang_query }}">{{ t.dashboard_support_button }}</a>
+          </div>
+          {% if not user.is_staff %}
+            <form method="post" class="reply-form support-start-form">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="start_support_message" />
+              <textarea name="message" rows="3" placeholder="{{ t.admin_chat_placeholder }}" required></textarea>
+              <button class="btn solid" type="submit">{{ t.admin_chat_send }}</button>
+            </form>
+          {% endif %}
+          {% if support_error %}
+            <p class="feedback-alert error">{{ support_error }}</p>
+          {% elif not support_thread %}
+            <p class="dash-hint">{{ t.dashboard_support_none }}</p>
+          {% endif %}
+        </section>
+      </div>
+    </div>
+  </section>
+{% endblock %}
+
+{% block extra_scripts %}
+  {{ block.super }}
+  {% if verification_success %}
+    <script>
+      (function () {
+        const toast = document.getElementById("verification-success-toast");
+        const closeBtn = document.getElementById("verification-success-toast-close");
+        if (!toast) return;
+
+        function removeSubmittedParam() {
+          const url = new URL(window.location.href);
+          if (!url.searchParams.has("verification_uploaded")) return;
+          url.searchParams.delete("verification_uploaded");
+          const query = url.searchParams.toString();
+          const cleanUrl = `${url.pathname}${query ? `?${query}` : ""}${url.hash}`;
+          window.history.replaceState({}, document.title, cleanUrl);
+        }
+
+        function hideToast() {
+          toast.classList.add("hide");
+          window.setTimeout(() => {
+            toast.remove();
+          }, 220);
+        }
+
+        removeSubmittedParam();
+        const timer = window.setTimeout(hideToast, 5000);
+
+        if (closeBtn) {
+          closeBtn.addEventListener("click", () => {
+            window.clearTimeout(timer);
+            hideToast();
+          });
+        }
+      })();
+    </script>
+  {% endif %}
+{% endblock %}

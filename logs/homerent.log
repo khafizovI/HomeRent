@@ -1,0 +1,275 @@
+INFO 2026-03-16 15:22:36,715 rentals Complaint report created for listing 20 by user 20
+INFO 2026-03-16 15:24:42,426 rentals Complaint report created for listing 20 by user 20
+INFO 2026-03-16 15:30:58,888 rentals Complaint report created for listing 21 by user 23
+INFO 2026-03-16 15:32:57,678 rentals Complaint report created for listing 22 by user 26
+ERROR 2026-03-16 15:33:24,315 django.request Internal Server Error: /
+Traceback (most recent call last):
+  File "C:\Program Files\Python311\Lib\site-packages\django\template\defaulttags.py", line 1035, in find_library
+    return parser.libraries[name]
+           ~~~~~~~~~~~~~~~~^^^^^^
+KeyError: 'rentals_extras'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Program Files\Python311\Lib\site-packages\django\core\handlers\exception.py", line 55, in inner
+    response = get_response(request)
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\Python311\Lib\site-packages\django\core\handlers\base.py", line 197, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\USER\PycharmProjects\HomeRent\rentals\views.py", line 1258, in home
+    return render(request, "home.html", context)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\Python311\Lib\site-packages\django\shortcuts.py", line 25, in render
+    content = loader.render_to_string(template_name, context, request, using=using)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\Python311\Lib\site-packages\django\template\loader.py", line 61, in render_to_string
+    template = get_template(template_name, using=using)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\Python311\Lib\site-packages\django\template\loader.py", line 15, in get_template
+    return engine.get_template(template_name)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\Python311\Lib\site-packages\django\template\backends\django.py", line 79, in get_template
+    return Template(self.engine.get_template(template_name), self)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\Python311\Lib\site-packages\django\template\engine.py", line 177, in get_template
+    template, origin = self.find_template(template_name)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\Python311\Lib\site-packages\django\template\engine.py", line 159, in find_template
+    template = loader.get_template(name, skip=skip)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\Python311\Lib\site-packages\django\template\loaders\cached.py", line 57, in get_template
+    template = super().get_template(template_name, skip)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\Python311\Lib\site-packages\django\template\loaders\base.py", line 28, in get_template
+    return Template(
+           ^^^^^^^^^
+  File "C:\Program Files\Python311\Lib\site-packages\django\template\base.py", line 154, in __init__
+    self.nodelist = self.compile_nodelist()
+                    ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\Python311\Lib\site-packages\django\template\base.py", line 196, in compile_nodelist
+    nodelist = parser.parse()
+               ^^^^^^^^^^^^^^
+  File "C:\Program Files\Python311\Lib\site-packages\django\template\base.py", line 518, in parse
+    raise self.error(token, e)
+  File "C:\Program Files\Python311\Lib\site-packages\django\template\base.py", line 516, in parse
+    compiled_result = compile_func(self, token)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\Python311\Lib\site-packages\django\template\loader_tags.py", line 295, in do_extends
+    nodelist = parser.parse()
+               ^^^^^^^^^^^^^^
+  File "C:\Program Files\Python311\Lib\site-packages\django\template\base.py", line 518, in parse
+    raise self.error(token, e)
+  File "C:\Program Files\Python311\Lib\site-packages\django\template\base.py", line 516, in parse
+    compiled_result = compile_func(self, token)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\Python311\Lib\site-packages\django\template\defaulttags.py", line 1097, in load
+    lib = find_library(parser, name)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\Python311\Lib\site-packages\django\template\defaulttags.py", line 1037, in find_library
+    raise TemplateSyntaxError(
+django.template.exceptions.TemplateSyntaxError: 'rentals_extras' is not a registered tag library. Must be one of:
+account
+admin_list
+admin_modify
+admin_urls
+allauth
+cache
+i18n
+jazzmin
+l10n
+log
+socialaccount
+static
+tz
+ERROR 2026-03-16 15:33:28,887 django.request Internal Server Error: /
+Traceback (most recent call last):
+  File "C:\Program Files\Python311\Lib\site-packages\django\template\defaulttags.py", line 1035, in find_library
+    return parser.libraries[name]
+           ~~~~~~~~~~~~~~~~^^^^^^
+KeyError: 'rentals_extras'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Program Files\Python311\Lib\site-packages\django\core\handlers\exception.py", line 55, in inner
+    response = get_response(request)
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\Python311\Lib\site-packages\django\core\handlers\base.py", line 197, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\USER\PycharmProjects\HomeRent\rentals\views.py", line 1258, in home
+    return render(request, "home.html", context)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\Python311\Lib\site-packages\django\shortcuts.py", line 25, in render
+    content = loader.render_to_string(template_name, context, request, using=using)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\Python311\Lib\site-packages\django\template\loader.py", line 61, in render_to_string
+    template = get_template(template_name, using=using)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\Python311\Lib\site-packages\django\template\loader.py", line 15, in get_template
+    return engine.get_template(template_name)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\Python311\Lib\site-packages\django\template\backends\django.py", line 79, in get_template
+    return Template(self.engine.get_template(template_name), self)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\Python311\Lib\site-packages\django\template\engine.py", line 177, in get_template
+    template, origin = self.find_template(template_name)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\Python311\Lib\site-packages\django\template\engine.py", line 159, in find_template
+    template = loader.get_template(name, skip=skip)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\Python311\Lib\site-packages\django\template\loaders\cached.py", line 57, in get_template
+    template = super().get_template(template_name, skip)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\Python311\Lib\site-packages\django\template\loaders\base.py", line 28, in get_template
+    return Template(
+           ^^^^^^^^^
+  File "C:\Program Files\Python311\Lib\site-packages\django\template\base.py", line 154, in __init__
+    self.nodelist = self.compile_nodelist()
+                    ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\Python311\Lib\site-packages\django\template\base.py", line 196, in compile_nodelist
+    nodelist = parser.parse()
+               ^^^^^^^^^^^^^^
+  File "C:\Program Files\Python311\Lib\site-packages\django\template\base.py", line 518, in parse
+    raise self.error(token, e)
+  File "C:\Program Files\Python311\Lib\site-packages\django\template\base.py", line 516, in parse
+    compiled_result = compile_func(self, token)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\Python311\Lib\site-packages\django\template\loader_tags.py", line 295, in do_extends
+    nodelist = parser.parse()
+               ^^^^^^^^^^^^^^
+  File "C:\Program Files\Python311\Lib\site-packages\django\template\base.py", line 518, in parse
+    raise self.error(token, e)
+  File "C:\Program Files\Python311\Lib\site-packages\django\template\base.py", line 516, in parse
+    compiled_result = compile_func(self, token)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\Python311\Lib\site-packages\django\template\defaulttags.py", line 1097, in load
+    lib = find_library(parser, name)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\Python311\Lib\site-packages\django\template\defaulttags.py", line 1037, in find_library
+    raise TemplateSyntaxError(
+django.template.exceptions.TemplateSyntaxError: 'rentals_extras' is not a registered tag library. Must be one of:
+account
+admin_list
+admin_modify
+admin_urls
+allauth
+cache
+i18n
+jazzmin
+l10n
+log
+socialaccount
+static
+tz
+INFO 2026-03-16 15:34:59,714 rentals Complaint report created for listing 22 by user 26
+INFO 2026-03-16 15:48:02,247 rentals Complaint report created for listing 24 by user 29
+INFO 2026-03-16 16:00:25,491 rentals Complaint report created for listing 24 by user 29
+INFO 2026-03-16 16:08:33,640 rentals Complaint report created for listing 24 by user 29
+INFO 2026-03-16 16:18:44,422 rentals Complaint report created for listing 24 by user 29
+INFO 2026-03-16 16:24:01,552 rentals Complaint report created for listing 24 by user 29
+INFO 2026-03-16 16:31:47,887 rentals Complaint report created for listing 24 by user 29
+INFO 2026-03-17 00:57:47,606 rentals Complaint report created for listing 24 by user 29
+INFO 2026-03-17 00:58:17,689 rentals Complaint report created for listing 24 by user 29
+INFO 2026-03-17 01:00:51,669 rentals Complaint report created for listing 24 by user 29
+INFO 2026-03-17 01:15:24,959 rentals Complaint report created for listing 25 by user 32
+INFO 2026-03-17 01:23:51,977 rentals Complaint report created for listing 25 by user 32
+INFO 2026-03-17 01:28:38,348 rentals Complaint report created for listing 26 by user 35
+ERROR 2026-03-17 01:39:46,187 django.request Internal Server Error: /dashboard/
+Traceback (most recent call last):
+  File "C:\Program Files\Python311\Lib\site-packages\django\db\backends\utils.py", line 105, in _execute
+    return self.cursor.execute(sql, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+psycopg2.errors.UndefinedTable: relation "rentals_supportthread" does not exist
+LINE 1: ...user"."is_active", "auth_user"."date_joined" FROM "rentals_s...
+                                                             ^
+
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\Program Files\Python311\Lib\site-packages\django\core\handlers\exception.py", line 55, in inner
+    response = get_response(request)
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\Python311\Lib\site-packages\django\core\handlers\base.py", line 197, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\Python311\Lib\site-packages\django\contrib\auth\decorators.py", line 60, in _view_wrapper
+    return view_func(request, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\USER\PycharmProjects\HomeRent\rentals\views.py", line 1698, in my_listings
+    support_thread = support_threads_qs.select_related("user", "admin").order_by("-updated_at").first()
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\Python311\Lib\site-packages\django\db\models\query.py", line 1097, in first
+    for obj in queryset[:1]:
+  File "C:\Program Files\Python311\Lib\site-packages\django\db\models\query.py", line 400, in __iter__
+    self._fetch_all()
+  File "C:\Program Files\Python311\Lib\site-packages\django\db\models\query.py", line 1928, in _fetch_all
+    self._result_cache = list(self._iterable_class(self))
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\Python311\Lib\site-packages\django\db\models\query.py", line 91, in __iter__
+    results = compiler.execute_sql(
+              ^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\Python311\Lib\site-packages\django\db\models\sql\compiler.py", line 1574, in execute_sql
+    cursor.execute(sql, params)
+  File "C:\Program Files\Python311\Lib\site-packages\django\db\backends\utils.py", line 122, in execute
+    return super().execute(sql, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\Python311\Lib\site-packages\django\db\backends\utils.py", line 79, in execute
+    return self._execute_with_wrappers(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\Python311\Lib\site-packages\django\db\backends\utils.py", line 92, in _execute_with_wrappers
+    return executor(sql, params, many, context)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\Python311\Lib\site-packages\django\db\backends\utils.py", line 100, in _execute
+    with self.db.wrap_database_errors:
+  File "C:\Program Files\Python311\Lib\site-packages\django\db\utils.py", line 91, in __exit__
+    raise dj_exc_value.with_traceback(traceback) from exc_value
+  File "C:\Program Files\Python311\Lib\site-packages\django\db\backends\utils.py", line 105, in _execute
+    return self.cursor.execute(sql, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+django.db.utils.ProgrammingError: relation "rentals_supportthread" does not exist
+LINE 1: ...user"."is_active", "auth_user"."date_joined" FROM "rentals_s...
+                                                             ^
+
+INFO 2026-03-17 01:41:34,830 rentals Complaint report created for listing 29 by user 44
+INFO 2026-03-17 01:45:46,992 rentals Complaint report created for listing 31 by user 50
+INFO 2026-03-17 08:52:49,904 rentals Complaint report created for listing 31 by user 50
+INFO 2026-03-17 09:06:03,742 rentals Complaint report created for listing 32 by user 53
+INFO 2026-03-17 12:03:15,975 rentals Complaint report created for listing 33 by user 56
+INFO 2026-03-17 12:08:49,154 rentals Complaint report created for listing 34 by user 59
+INFO 2026-03-17 12:12:11,151 rentals Complaint report created for listing 34 by user 59
+INFO 2026-03-17 15:01:57,152 rentals Complaint report created for listing 34 by user 59
+INFO 2026-04-06 10:26:40,533 rentals Complaint report created for listing 38 by user 71
+INFO 2026-04-06 10:27:39,286 rentals Complaint report created for listing 38 by user 71
+INFO 2026-04-06 11:05:16,129 rentals Complaint report created for listing 39 by user 74
+INFO 2026-04-06 11:09:38,163 rentals Complaint report created for listing 39 by user 74
+INFO 2026-04-06 11:23:24,803 rentals Complaint report created for listing 39 by user 74
+INFO 2026-04-06 11:28:46,896 rentals Complaint report created for listing 39 by user 74
+INFO 2026-04-06 12:07:59,272 rentals Complaint report created for listing 39 by user 74
+INFO 2026-04-06 12:13:55,395 rentals Complaint report created for listing 40 by user 79
+INFO 2026-04-06 14:06:59,487 rentals Complaint report created for listing 41 by user 82
+INFO 2026-04-06 14:07:40,421 rentals Complaint report created for listing 41 by user 82
+INFO 2026-04-06 14:10:05,952 rentals Complaint report created for listing 41 by user 82
+INFO 2026-04-06 14:16:20,384 rentals Complaint report created for listing 37 by user 70
+INFO 2026-04-07 09:28:53,045 rentals Complaint report created for listing 37 by user 70
+INFO 2026-04-10 14:21:29,895 rentals Complaint report created for listing 40 by user 76
+INFO 2026-04-10 15:57:34,811 rentals Complaint report created for listing 40 by user 76
+INFO 2026-04-10 15:58:53,797 rentals Complaint report created for listing 40 by user 76
+INFO 2026-04-10 16:38:13,938 rentals Complaint report created for listing 41 by user 79
+INFO 2026-04-10 16:39:29,531 rentals Complaint report created for listing 41 by user 79
+INFO 2026-04-10 16:48:20,080 rentals Complaint report created for listing 41 by user 79
+INFO 2026-04-10 16:49:23,127 rentals Complaint report created for listing 41 by user 79
+INFO 2026-04-10 17:01:19,913 rentals Complaint report created for listing 41 by user 79
+INFO 2026-04-10 17:02:12,701 rentals Complaint report created for listing 41 by user 79
+INFO 2026-04-10 17:07:30,414 rentals Complaint report created for listing 42 by user 82
+INFO 2026-04-13 11:42:43,889 rentals Complaint report created for listing 44 by user 88
+INFO 2026-04-13 11:43:47,813 rentals Complaint report created for listing 44 by user 88
+INFO 2026-04-13 11:45:14,433 rentals Complaint report created for listing 44 by user 88
+INFO 2026-04-13 12:11:01,784 rentals Complaint report created for listing 44 by user 88
+INFO 2026-04-16 09:17:18,627 rentals Complaint report created for listing 48 by user 100
+INFO 2026-04-16 10:02:47,062 rentals.views Complaint report created for listing 51 by user 106
+INFO 2026-04-16 10:04:22,136 rentals.views Complaint report created for listing 51 by user 106
+INFO 2026-04-17 15:54:08,263 rentals.views Complaint report created for listing 51 by user 106

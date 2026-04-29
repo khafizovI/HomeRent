@@ -1,0 +1,234 @@
+{% extends "base.html" %}
+{% load static rentals_extras %}
+{% block title %}HomeRentUz | {{ listing.title }}{% endblock %}
+{% block content %}
+  <section class="detail-section">
+    <div class="container detail-layout">
+      <div class="detail-gallery">
+        <div class="detail-main">
+          <img class="zoomable" src="{{ photos.0 }}" alt="{{ listing.title }}" data-full="{{ photos.0 }}" loading="lazy" />
+          {% if listing.verified_owner %}
+            <span class="badge">{{ t.badge_verified_owner }}</span>
+          {% endif %}
+        </div>
+        {% if photos|length > 1 %}
+          <div class="detail-thumbs">
+            {% for photo in photos %}
+              <img class="zoomable" src="{{ photo }}" alt="{{ listing.title }} photo {{ forloop.counter }}" data-full="{{ photo }}" loading="lazy" />
+            {% endfor %}
+          </div>
+        {% endif %}
+      </div>
+
+      <div class="detail-info">
+        <p class="eyebrow">{{ listing.district }}</p>
+        <h1 class="detail-title">{{ listing.title }}</h1>
+        <p class="detail-price">${{ listing.price }}/month</p>
+        <div class="detail-meta">
+          <span>
+            {% if listing.location %}
+              {{ listing.location }}
+            {% else %}
+              {{ listing.district }}, {{ listing.metro }}
+            {% endif %}
+          </span>
+          <span>{{ listing.area }} m2</span>
+          <span>{{ listing.rooms }} rooms</span>
+        </div>
+        {% if listing.floor and listing.total_floors %}
+          <div class="detail-floor-row">
+            <span class="detail-floor-pill">
+              {{ t.detail_floor_badge }}:
+              {% if lang == "uz" %}
+                {{ listing.floor }}-etaj / {{ listing.total_floors }} qavatli uy
+              {% elif lang == "ru" %}
+                {{ listing.floor }} etazh / {{ listing.total_floors }}-etazhnyy dom
+              {% else %}
+                {{ listing.floor }} of {{ listing.total_floors }}
+              {% endif %}
+            </span>
+          </div>
+        {% endif %}
+        {% if map_query %}
+          <a
+            class="map-link"
+            href="https://www.google.com/maps/search/?api=1&query={{ map_query|urlencode }}"
+            target="_blank"
+            rel="noopener"
+          >
+            {{ t.detail_view_on_map }}
+          </a>
+        {% endif %}
+        {% if description %}
+          <p class="detail-desc">{{ description }}</p>
+        {% endif %}
+
+        <div class="detail-contact">
+          <p class="contact-title">{{ t.detail_owner_contact }}</p>
+          {% if owner_user %}
+            <p class="contact-line">Account: {{ owner_user|display_name }}</p>
+          {% endif %}
+          {% if contact_info.type == "telegram" %}
+            <p class="contact-line">{{ contact_info.label }}</p>
+          {% else %}
+            <p class="contact-line">{{ contact }}</p>
+          {% endif %}
+          {% if email %}
+            <p class="contact-line">{{ email }}</p>
+          {% endif %}
+          {% if contact_info.href %}
+            <a class="btn solid full" href="{{ contact_info.href }}">
+              {% if contact_info.type == "telegram" %}Message on Telegram{% else %}Call{% endif %}
+            </a>
+          {% endif %}
+          {% if moderation_note %}
+            <p class="detail-note">{{ t.detail_moderation_note }}: {{ moderation_note }}</p>
+          {% endif %}
+        </div>
+
+        {% if user.is_authenticated and not is_listing_owner and owner_user %}
+          <div class="detail-card-stack">
+            <div class="detail-panel">
+              <h3>{{ t.detail_viewing_title }}</h3>
+              <p>{{ t.detail_viewing_sub }}</p>
+              <form method="post" action="{% url 'request_viewing' listing.pk %}{{ lang_query }}" class="detail-form">
+                {% csrf_token %}
+                <input type="datetime-local" name="requested_for" required />
+                <textarea name="note" rows="3" placeholder="Preferred time, number of visitors, extra notes"></textarea>
+                <button class="btn solid" type="submit">{{ t.detail_request_viewing }}</button>
+              </form>
+              {% if viewing_requests %}
+                <div class="request-list">
+                  {% for item in viewing_requests %}
+                    <div class="request-item">
+                      <strong>{{ item.requested_for|date:"d M Y H:i" }}</strong>
+                      <span class="status-pill {{ item.status }}">
+                        {% if item.status == "pending" %}
+                          {{ t.dashboard_pending }}
+                        {% elif item.status == "approved" %}
+                          {{ t.dashboard_approve }}
+                        {% elif item.status == "declined" %}
+                          {{ t.dashboard_decline }}
+                        {% else %}
+                          {{ item.get_status_display }}
+                        {% endif %}
+                      </span>
+                      {% if item.owner_response %}
+                        <p>{{ item.owner_response }}</p>
+                      {% endif %}
+                    </div>
+                  {% endfor %}
+                </div>
+              {% endif %}
+            </div>
+
+            <div class="detail-panel">
+              <h3>{{ t.report_title }}</h3>
+              <p>{{ t.report_sub }}</p>
+              {% if report_success %}
+                <div class="feedback-alert success">{{ t.report_success }}</div>
+              {% endif %}
+              <form method="post" action="{% url 'submit_report' listing.pk %}{{ lang_query }}" class="detail-form">
+                {% csrf_token %}
+                <select name="category" required>
+                  <option value="">{{ t.report_category }}</option>
+                  <option value="fake">{{ t.report_category_fake }}</option>
+                  <option value="fraud">{{ t.report_category_fraud }}</option>
+                  <option value="abuse">{{ t.report_category_abuse }}</option>
+                  <option value="incorrect">{{ t.report_category_incorrect }}</option>
+                  <option value="other">{{ t.report_category_other }}</option>
+                </select>
+                <textarea name="message" rows="3" placeholder="{{ t.report_message }}" required></textarea>
+                <button class="btn solid" type="submit">{{ t.report_submit }}</button>
+              </form>
+              {% if user_reports %}
+                <div class="request-list">
+                  <p class="contact-title">{{ t.report_history }}</p>
+                  {% for report in user_reports %}
+                    <div class="request-item">
+                      <strong>
+                        {% if report.status == "open" %}
+                          {{ t.report_status_open }}
+                        {% elif report.status == "in_review" %}
+                          {{ t.report_status_review }}
+                        {% elif report.status == "resolved" %}
+                          {{ t.report_status_resolved }}
+                        {% else %}
+                          {{ t.report_status_rejected }}
+                        {% endif %}
+                      </strong>
+                      <p>{{ report.message }}</p>
+                      {% if report.admin_note %}
+                        <p>{{ report.admin_note }}</p>
+                      {% endif %}
+                    </div>
+                  {% endfor %}
+                </div>
+              {% endif %}
+            </div>
+          </div>
+        {% elif not user.is_authenticated %}
+          <div class="detail-panel">
+            <h3>{{ t.detail_signin_title }}</h3>
+            <p>{{ t.detail_signin_sub }}</p>
+            <a class="btn solid" href="{% url 'account_login' %}{{ lang_query }}">{{ t.login }}</a>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+
+  <div id="lightbox" class="lightbox" aria-hidden="true">
+    <div class="lightbox-backdrop"></div>
+    <div class="lightbox-body" role="dialog" aria-label="Photo preview">
+      <button class="lightbox-close" type="button" aria-label="Close preview">×</button>
+      <img id="lightbox-img" src="" alt="Full-size preview" />
+    </div>
+  </div>
+
+{% endblock %}
+
+{% block extra_scripts %}
+  {{ block.super }}
+  <script>
+    (() => {
+      const lightbox = document.getElementById("lightbox");
+      const lightboxImg = document.getElementById("lightbox-img");
+      const closeBtn = document.querySelector(".lightbox-close");
+      const backdrop = document.querySelector(".lightbox-backdrop");
+      const zoomables = document.querySelectorAll(".zoomable");
+
+      function open(src, alt) {
+        lightboxImg.src = src;
+        lightboxImg.alt = alt || "{{ t.dashboard_preview }}";
+        lightbox.setAttribute("aria-hidden", "false");
+        lightbox.classList.add("open");
+        document.body.style.overflow = "hidden";
+      }
+
+      function close() {
+        lightbox.classList.remove("open");
+        lightbox.setAttribute("aria-hidden", "true");
+        lightboxImg.src = "";
+        document.body.style.overflow = "";
+      }
+
+      zoomables.forEach((img) => {
+        img.addEventListener("click", () => {
+          const src = img.dataset.full || img.src;
+          open(src, img.alt);
+        });
+      });
+
+      [closeBtn, backdrop].forEach((el) => {
+        el.addEventListener("click", close);
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && lightbox.classList.contains("open")) {
+          close();
+        }
+      });
+    })();
+  </script>
+{% endblock %}

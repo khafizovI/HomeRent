@@ -1,0 +1,165 @@
+{% extends "account/base.html" %}
+{% load account %}
+{% load socialaccount %}
+
+{% block title %}HomeRentUz | {{ t.login }}{% endblock %}
+
+{% block account_content %}
+  <div class="auth-layout">
+    <div class="auth-copy">
+      <span class="auth-kicker">{{ t.brand_sub }}</span>
+      <h1 class="auth-title">{{ t.auth_title_login }}</h1>
+      <p class="auth-sub">{{ t.auth_sub_login }}</p>
+      <ul class="auth-perks">
+        <li>{{ t.auth_perk_secure }}</li>
+        <li>{{ t.auth_perk_post }}</li>
+        <li>{{ t.auth_perk_sync }}</li>
+      </ul>
+    </div>
+
+    <div class="auth-card">
+      <div class="auth-card-header">
+        <p class="auth-kicker small">{{ t.brand_sub }}</p>
+        <h2>{{ t.login }}</h2>
+      </div>
+
+      {% if form.non_field_errors %}
+        <div class="feedback-alert error">
+          {{ form.non_field_errors|join:", " }}
+        </div>
+      {% endif %}
+
+      <form method="post" action="{% url 'account_login' %}{{ lang_query }}" class="auth-form">
+        {% csrf_token %}
+        {% if redirect_field_value %}
+          <input type="hidden" name="{{ redirect_field_name }}" value="{{ redirect_field_value }}">
+        {% endif %}
+
+        <label class="auth-field">
+          <span class="field-label">{{ t.auth_email }}</span>
+          <input
+            id="id_login"
+            name="login"
+            type="email"
+            autocomplete="email"
+            placeholder="{{ t.auth_email_placeholder }}"
+            value="{{ form.login.value|default:'' }}"
+            required
+          />
+          {% if form.login.errors %}
+            <p class="form-error">{{ form.login.errors|join:", " }}</p>
+          {% endif %}
+        </label>
+
+        <label class="auth-field">
+          <span class="field-label">{{ t.auth_password }}</span>
+          <input
+            id="id_password"
+            name="password"
+            type="password"
+            autocomplete="current-password"
+            placeholder="••••••••"
+            required
+          />
+          {% if form.password.errors %}
+            <p class="form-error">{{ form.password.errors|join:", " }}</p>
+          {% endif %}
+        </label>
+
+        <div class="auth-form-row">
+          <label class="checkbox">
+            <input type="checkbox" name="remember" id="id_remember" {% if form.remember.value %}checked{% endif %} />
+            <span>{{ t.auth_remember }}</span>
+          </label>
+          <a class="link" href="{% url 'account_reset_password' %}{{ lang_query }}">{{ t.auth_forgot }}</a>
+        </div>
+
+        <button class="btn solid full" type="submit">{{ t.auth_submit_login }}</button>
+      </form>
+
+      <div class="auth-divider">
+        <span></span>
+        <p>{{ t.auth_or }}</p>
+        <span></span>
+      </div>
+
+      <div class="telegram-auth-card">
+        <div class="telegram-auth-head">
+          <div>
+            <span class="auth-kicker small">{{ t.auth_telegram_badge }}</span>
+            <h3>{{ t.auth_telegram_title }}</h3>
+            <p>{{ t.auth_telegram_sub_login }}</p>
+          </div>
+          {% if telegram_login.account_label %}
+            <span class="telegram-auth-chip">{{ telegram_login.account_label }}</span>
+          {% endif %}
+        </div>
+
+        <div class="auth-stepbar">
+          <span class="auth-step active">{{ t.auth_telegram_step_open }}</span>
+          <span class="auth-step {% if telegram_login.is_ready %}active{% endif %}">{{ t.auth_telegram_step_code }}</span>
+          <span class="auth-step">{{ t.auth_telegram_step_finish }}</span>
+        </div>
+
+        {% if telegram_flash and telegram_flash.scope == "login" %}
+          <p class="feedback-alert {% if telegram_flash.level == 'success' %}success{% else %}error{% endif %}">
+            {{ telegram_flash.message }}
+          </p>
+        {% endif %}
+
+        {% if telegram_login.configured %}
+          <div class="telegram-auth-actions">
+            <a class="btn ghost" href="{{ telegram_login.bot_url }}" target="_blank" rel="noopener">
+              {{ t.auth_telegram_open_bot }}
+            </a>
+            {% if telegram_login.is_ready %}
+              <p class="telegram-auth-meta success">{{ t.auth_telegram_ready }}</p>
+            {% else %}
+              <p class="telegram-auth-meta">{{ t.auth_telegram_sub_login }}</p>
+            {% endif %}
+          </div>
+
+          <form method="post" action="{% url 'telegram_bot:login' %}{{ lang_query }}" class="auth-form telegram-auth-form">
+            {% csrf_token %}
+            <input type="hidden" name="lang" value="{{ lang }}">
+            <input type="hidden" name="telegram_token" value="{{ telegram_login.token }}">
+            <input type="hidden" name="next" value="{{ redirect_field_value|default:''|default_if_none:'' }}">
+            <label class="auth-field">
+              <span class="field-label">{{ t.auth_telegram_code }}</span>
+              <input
+                id="id_telegram_login_code"
+                name="telegram_code"
+                type="text"
+                inputmode="numeric"
+                maxlength="6"
+                autocomplete="one-time-code"
+                placeholder="{{ t.auth_telegram_code_placeholder }}"
+                required
+              />
+            </label>
+            <button class="btn solid full" type="submit">{{ t.auth_telegram_submit }}</button>
+          </form>
+        {% else %}
+          <p class="feedback-alert error">{{ t.auth_telegram_bot_missing }}</p>
+        {% endif %}
+      </div>
+
+      <a class="btn ghost full google-btn" href="{% provider_login_url 'google' process='login' %}">
+        <span class="google-icon" aria-hidden="true">
+          <svg viewBox="0 0 48 48" aria-hidden="true">
+            <path fill="#EA4335" d="M24 9.5c3.15 0 5.32 1.37 6.54 2.52l4.77-4.65C31.99 4.05 28.35 2.5 24 2.5 14.86 2.5 7.2 8.63 4.47 17l5.9 4.58C11.58 15.08 17.28 9.5 24 9.5Z"/>
+            <path fill="#4285F4" d="M46.5 24.5c0-1.62-.15-2.81-.48-4.04H24v7.61h12.5c-.25 1.7-1.6 4.27-4.6 5.98l7.08 5.49C43.91 35.88 46.5 30.69 46.5 24.5Z"/>
+            <path fill="#FBBC04" d="M10.37 27.42A14.5 14.5 0 0 1 9.5 24c0-1.19.21-2.35.58-3.42l-5.9-4.58A21.43 21.43 0 0 0 2.5 24c0 3.42.79 6.66 2.68 9.48l5.19-4.06Z"/>
+            <path fill="#34A853" d="M24 45.5c6.35 0 11.68-2.08 15.57-5.65l-7.08-5.49c-1.9 1.18-4.46 2-8.49 2-6.73 0-12.41-4.49-14.51-10.94l-5.9 4.58C7.2 39.37 14.86 45.5 24 45.5Z"/>
+          </svg>
+        </span>
+        {{ t.auth_continue_google }}
+      </a>
+
+      <p class="auth-alt">
+        {{ t.auth_alt_signup }}
+        <a href="{% url 'account_signup' %}{{ lang_query }}">{{ t.signup }}</a>
+      </p>
+    </div>
+  </div>
+{% endblock %}

@@ -1,0 +1,194 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}HomeRentUz | {{ t.admin_chat_title }}{% endblock %}
+
+{% block content %}
+  <section class="dashboard-section">
+    <div class="container">
+      <div class="dash-section-head section-spaced">
+        <div>
+          <p class="eyebrow">{{ t.dashboard_support_chip }}</p>
+          <h1 class="dash-title">{{ t.admin_chat_title }}</h1>
+          <p class="dash-hint">{{ t.admin_chat_sub }}</p>
+        </div>
+        <a class="btn ghost" href="{% url 'dashboard' %}{{ lang_query }}">{{ t.admin_chat_back }}</a>
+      </div>
+
+      <div class="dashboard-grid dashboard-secondary admin-chat-layout">
+        {% if user.is_staff %}
+          <aside class="dash-card admin-chat-sidebar support-chat-sidebar">
+            <div class="support-chat-sidebar-head">
+              <p class="contact-title">{{ t.admin_chat_thread_list }}</p>
+              <p class="dash-hint">{{ threads|length }} ta suhbat</p>
+            </div>
+            <div class="conversation-list support-thread-list">
+              {% for thread in threads %}
+                <a
+                  class="thread-link support-thread-link {% if selected_thread and selected_thread.id == thread.id %}active{% endif %}"
+                  href="{% url 'admin_chat' %}?lang={{ lang }}&thread={{ thread.id }}"
+                >
+                  <div class="support-thread-avatar">
+                    {{ thread.user_name|default:"?"|slice:":1"|upper }}
+                  </div>
+                  <div class="support-thread-copy">
+                    <div class="conversation-head">
+                      <div>
+                        <strong>{{ thread.user_name }}</strong>
+                        <p>{{ thread.updated_at }}</p>
+                      </div>
+                      {% if thread.unread_count %}
+                        <span class="status-pill pending">{{ thread.unread_count }}</span>
+                      {% endif %}
+                    </div>
+                    <p class="dash-hint">{{ thread.last_message_preview|default:t.admin_chat_no_messages }}</p>
+                  </div>
+                </a>
+              {% empty %}
+                <p class="dash-hint">{{ t.admin_chat_empty }}</p>
+              {% endfor %}
+            </div>
+          </aside>
+        {% endif %}
+
+        <section class="dash-card wide support-chat-panel">
+          <div class="support-chat-header">
+            <div class="support-chat-header-main">
+              <div class="support-chat-main-avatar">
+                {% if user.is_staff and selected_thread %}
+                  {{ selected_thread.user_name|default:"?"|slice:":1"|upper }}
+                {% elif selected_thread and selected_thread.admin_name %}
+                  {{ selected_thread.admin_name|slice:":1"|upper }}
+                {% else %}
+                  A
+                {% endif %}
+              </div>
+              <div class="support-chat-head-copy">
+                <p class="eyebrow">
+                  {% if user.is_staff %}
+                    {{ t.admin_chat_with_user }}
+                  {% else %}
+                    {{ t.dashboard_support_chip }}
+                  {% endif %}
+                </p>
+                <h3 class="dash-settings-title">
+                  {% if user.is_staff and selected_thread %}
+                    {{ selected_thread.user_name }}
+                  {% else %}
+                    {{ t.dashboard_support_title }}
+                  {% endif %}
+                </h3>
+                <p class="dash-hint">
+                  {% if selected_thread %}
+                    {% if user.is_staff %}
+                      {{ t.admin_chat_assigned }}: {{ selected_thread.admin_name|default:t.admin_chat_unassigned }}
+                    {% elif selected_thread.admin_name %}
+                      {{ t.admin_chat_assigned }}: {{ selected_thread.admin_name }}
+                    {% else %}
+                      {{ t.admin_chat_unassigned }}
+                    {% endif %}
+                  {% else %}
+                    {{ t.admin_chat_empty }}
+                  {% endif %}
+                </p>
+              </div>
+            </div>
+            <div class="support-chat-badge">
+              {% if selected_thread %}
+                <span class="support-chat-dot"></span>
+                {% if user.is_staff %}
+                  {{ selected_thread.updated_at }}
+                {% else %}
+                  {{ selected_thread.admin_name|default:t.admin_chat_unassigned }}
+                {% endif %}
+              {% else %}
+                {{ t.admin_chat_unassigned }}
+              {% endif %}
+            </div>
+          </div>
+
+          <div class="message-log support-chat-log support-chat-stream">
+            {% if selected_thread %}
+              {% for message in support_messages %}
+                <div class="support-chat-message {% if message.is_self %}self{% elif message.sender_is_staff %}staff{% else %}guest{% endif %}">
+                  {% if not message.is_self %}
+                    <div class="support-chat-avatar {% if message.sender_is_staff %}is-admin{% endif %}">
+                      {% if message.sender_is_staff %}
+                        A
+                      {% else %}
+                        {{ message.sender_name|default:"?"|slice:":1"|upper }}
+                      {% endif %}
+                    </div>
+                  {% endif %}
+                  <div class="support-chat-bubble-wrap">
+                    <div class="support-chat-meta">
+                      <strong>
+                        {% if message.sender_is_staff %}
+                          Admin
+                        {% elif message.is_self %}
+                          You
+                        {% else %}
+                          {{ message.sender_name }}
+                        {% endif %}
+                      </strong>
+                      <span>{{ message.created_at_label }}</span>
+                    </div>
+                    <div class="support-chat-bubble-card">
+                      <p>{{ message.body|linebreaksbr }}</p>
+                    </div>
+                  </div>
+                </div>
+              {% empty %}
+                <div class="support-chat-empty">
+                  <strong>{{ t.admin_chat_no_messages }}</strong>
+                  <p>{{ t.admin_chat_sub }}</p>
+                </div>
+              {% endfor %}
+            {% else %}
+              <div class="support-chat-empty">
+                <strong>{{ t.admin_chat_empty }}</strong>
+                <p>{{ t.admin_chat_sub }}</p>
+              </div>
+            {% endif %}
+          </div>
+
+          <form
+            method="post"
+            action="{% if selected_thread %}{{ selected_thread.reply_url }}{{ lang_query }}{% if user.is_staff %}&thread={{ selected_thread.id }}{% endif %}{% else %}#{% endif %}"
+            class="reply-form support-chat-composer"
+          >
+            {% csrf_token %}
+            <div class="support-chat-compose-box">
+              <textarea
+                name="message"
+                rows="2"
+                placeholder="{{ t.admin_chat_placeholder }}"
+                required
+                {% if not selected_thread %}disabled{% endif %}
+              ></textarea>
+              <button
+                class="btn solid support-chat-send-btn"
+                type="submit"
+                aria-label="{{ t.admin_chat_send }}"
+                title="{{ t.admin_chat_send }}"
+                {% if not selected_thread %}disabled{% endif %}
+              >
+                <img src="{% static 'images/send.png' %}" alt="" />
+              </button>
+            </div>
+          </form>
+        </section>
+      </div>
+    </div>
+  </section>
+{% endblock %}
+
+{% block extra_scripts %}
+  {{ block.super }}
+  <script>
+    (function () {
+      const chatStream = document.querySelector(".support-chat-stream");
+      if (!chatStream) return;
+      chatStream.scrollTop = chatStream.scrollHeight;
+    })();
+  </script>
+{% endblock %}

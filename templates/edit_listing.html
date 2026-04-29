@@ -1,0 +1,178 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}HomeRentUz | {{ t.edit_listing_title }}{% endblock %}
+{% block content %}
+  <section class="post-form-section">
+    <div class="container">
+      <div class="post-form-card">
+        <div class="post-form-head">
+          <div>
+            <h1 class="section-title">{{ t.edit_listing_title }}</h1>
+            <p class="section-subtitle">{{ t.edit_listing_sub }}</p>
+          </div>
+          {% if saved %}
+            <span class="status-tag success">{{ t.edit_listing_saved }}</span>
+          {% else %}
+            <span class="status-tag">{{ listing.get_status_display }}</span>
+          {% endif %}
+        </div>
+
+        <form method="post" class="post-form-grid">
+          {% csrf_token %}
+          {% if validation_errors %}
+            <div class="feedback-alert error">
+              {% for err in validation_errors %}
+                {% if not forloop.first %}<br />{% endif %}{{ err }}
+              {% endfor %}
+            </div>
+          {% endif %}
+          <div>
+            <label class="input-label" for="title">{{ t.post_field_title }}</label>
+            <div class="input-field">
+              <input id="title" name="title" type="text" value="{{ form_data.title|default:'' }}" required />
+            </div>
+          </div>
+
+          <div>
+            <label class="input-label" for="district">{{ t.post_field_district }}</label>
+            <div class="input-field">
+              <input
+                id="district"
+                name="district"
+                type="text"
+                value="{{ form_data.district|default:'' }}"
+                placeholder="{{ t.post_field_district }}"
+                required
+              />
+            </div>
+          </div>
+
+          <div class="grid-two">
+            <div>
+              <label class="input-label" for="metro">{{ t.rent_metro }}</label>
+              <div class="input-field">
+                <input id="metro" name="metro" type="text" value="{{ form_data.metro|default:'' }}" />
+              </div>
+            </div>
+            <div>
+              <label class="input-label" for="location">{{ t.post_field_location }}</label>
+            <div class="input-field">
+              <input id="location" name="location" type="text" value="{{ form_data.location|default:'' }}" />
+            </div>
+            <input id="latitude" name="latitude" type="hidden" value="{{ form_data.latitude|default:'' }}" />
+            <input id="longitude" name="longitude" type="hidden" value="{{ form_data.longitude|default:'' }}" />
+          </div>
+        </div>
+
+          <div class="grid-two">
+            <div>
+              <label class="input-label" for="price">{{ t.post_field_price }}</label>
+              <div class="input-field">
+                <input id="price" name="price" type="number" min="0" value="{{ form_data.price|default:'' }}" required />
+              </div>
+            </div>
+            <div>
+              <label class="input-label" for="rooms">{{ t.post_field_rooms }}</label>
+              <div class="input-field">
+                <input id="rooms" name="rooms" type="number" min="1" value="{{ form_data.rooms|default:'' }}" required />
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-two">
+            <div class="post-side-stack">
+              <div>
+                <label class="input-label" for="area">{{ t.rent_area }}</label>
+                <div class="input-field">
+                  <input id="area" name="area" type="number" min="10" value="{{ form_data.area|default:'' }}" required />
+                </div>
+              </div>
+
+              <div
+                class="floor-selector-card compact"
+                data-floor-selector
+                data-empty-text="{{ t.post_floor_grid_empty }}"
+                data-selected-label="{{ t.post_floor_selected }}"
+                data-floor-label="{{ t.post_field_floor }}"
+              >
+                <div class="floor-selector-head">
+                  <div>
+                    <label class="input-label" for="total_floors">{{ t.post_field_total_floors }}</label>
+                    <p class="floor-selector-sub">{{ t.post_floor_hint }}</p>
+                  </div>
+                  <span class="floor-selector-pill" data-floor-selected-label>
+                    {% if form_data.floor and form_data.total_floors %}
+                      {{ t.post_floor_selected }}: {{ form_data.floor }}/{{ form_data.total_floors }}
+                    {% else %}
+                      {{ t.post_field_floor }}
+                    {% endif %}
+                  </span>
+                </div>
+
+                <div class="floor-selector-layout">
+                  <div class="input-field floor-selector-input">
+                    <select id="total_floors" name="total_floors" data-total-floors-select>
+                      <option value="">{{ t.post_floor_select_placeholder }}</option>
+                      {% for option in floor_options %}
+                        <option value="{{ option }}" {% if form_data.total_floors == option|stringformat:"s" %}selected{% endif %}>{{ option }}</option>
+                      {% endfor %}
+                    </select>
+                  </div>
+                  <input id="floor" name="floor" type="hidden" value="{{ form_data.floor|default:'' }}" data-floor-input />
+                  <div class="floor-grid-shell">
+                    <div class="floor-grid" data-floor-grid></div>
+                    <p class="floor-grid-empty" data-floor-empty>
+                      {% if form_data.total_floors %}
+                        {{ t.post_floor_hint }}
+                      {% else %}
+                        {{ t.post_floor_grid_empty }}
+                      {% endif %}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div>
+              <label class="input-label" for="contact">{{ t.post_field_contact }}</label>
+              <div class="input-field">
+                <input id="contact" name="contact" type="text" value="{{ form_data.contact|default:'' }}" required />
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <label class="input-label" for="email">{{ t.auth_email }}</label>
+            <div class="input-field">
+              <input id="email" name="email" type="email" value="{{ form_data.email|default:'' }}" />
+            </div>
+          </div>
+
+          <div>
+            <label class="input-label" for="description">{{ t.post_field_desc }}</label>
+            <div class="input-field">
+              <textarea id="description" name="description" rows="5">{{ form_data.description|default:'' }}</textarea>
+            </div>
+          </div>
+
+          <div class="settings-actions">
+            <button class="btn solid" type="submit">{{ t.edit_save_changes }}</button>
+            <a class="btn ghost" href="{% url 'dashboard' %}{{ lang_query }}">{{ t.edit_back_dashboard }}</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+{% endblock %}
+
+{% block extra_scripts %}
+  {{ block.super }}
+  <script src="{% static 'floor-selector.js' %}"></script>
+  <script>
+    (function () {
+      if (!window.HomeRentFloorSelector) return;
+      document.querySelectorAll("[data-floor-selector]").forEach((element) => {
+        window.HomeRentFloorSelector.mount(element);
+      });
+    })();
+  </script>
+{% endblock %}

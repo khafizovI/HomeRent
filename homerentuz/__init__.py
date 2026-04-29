@@ -1,0 +1,1 @@
+# HomeRentUz Django project package

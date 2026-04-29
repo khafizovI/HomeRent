@@ -1,0 +1,334 @@
+{% load static rentals_extras %}
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{% block title %}HomeRentUz{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      document.documentElement.classList.add("js");
+    </script>
+    <link rel="stylesheet" href="{% static 'styles.css' %}" />
+    {% block extra_head %}{% endblock %}
+  </head>
+  <body>
+    <div class="page-ambient" aria-hidden="true">
+      <span class="orb orb-blue"></span>
+      <span class="orb orb-green"></span>
+      <span class="orb orb-purple"></span>
+    </div>
+    <div class="bg-mesh" aria-hidden="true">
+      <span class="mesh mesh-a"></span>
+      <span class="mesh mesh-b"></span>
+      <span class="mesh mesh-c"></span>
+    </div>
+    <div class="bg-beams" aria-hidden="true">
+      <span class="beam beam-1"></span>
+      <span class="beam beam-2"></span>
+    </div>
+    <div class="bg-grid" aria-hidden="true"></div>
+    <div class="bg-rings" aria-hidden="true">
+      <span class="ring ring-a"></span>
+      <span class="ring ring-b"></span>
+      <span class="ring ring-c"></span>
+    </div>
+    <div class="bg-panels" aria-hidden="true">
+      <span class="panel panel-a"></span>
+      <span class="panel panel-b"></span>
+      <span class="panel panel-c"></span>
+    </div>
+
+    <div id="page-loader" class="page-loader">
+      <div class="page-loader-card" role="status" aria-live="polite">
+        <img class="page-loader-art" src="{% static 'loader-golden.svg' %}" alt="" />
+        <p class="page-loader-text">{{ t.loading_label|default:"Yuklanmoqda..." }}</p>
+      </div>
+    </div>
+
+    <header class="site-header">
+      <input type="checkbox" id="nav-toggle" class="nav-toggle" aria-hidden="true" />
+      <div class="container header-inner">
+        <a class="brand" href="{% url 'home' %}" aria-label="HomeRentUz home">
+          <span class="brand-icon" aria-hidden="true">
+            <svg viewBox="0 0 32 32" role="presentation">
+              <path
+                d="M15.2 4.4a1.5 1.5 0 0 1 1.6 0l8.5 5.2c.45.27.72.76.72 1.28v12.92c0 1.12-.9 2.02-2.02 2.02h-4.38v-6.84a3.63 3.63 0 0 0-3.63-3.63h-1.62a3.63 3.63 0 0 0-3.63 3.63v6.84H6.6a2.02 2.02 0 0 1-2.02-2.02V10.88c0-.52.27-1 .72-1.28l8.5-5.2Z"
+                fill="currentColor"
+              />
+            </svg>
+          </span>
+          <div class="brand-text">
+            <span class="brand-name">HomeRentUz</span>
+            <span class="brand-sub">{{ t.brand_sub }}</span>
+          </div>
+        </a>
+
+        <nav aria-label="Primary navigation" class="nav desktop-nav">
+          <a class="nav-link" href="{% url 'home' %}{{ lang_query }}">{{ t.nav_home }}</a>
+          <a class="nav-link" href="{% url 'rent' %}{{ lang_query }}">{{ t.nav_rent }}</a>
+          <a class="nav-link" href="{% url 'about' %}{{ lang_query }}">{{ t.nav_about }}</a>
+          {% if user.is_authenticated %}
+            <a class="nav-link" href="{% url 'wishlist' %}{{ lang_query }}">{{ t.nav_wishlist }}</a>
+          {% endif %}
+        </nav>
+
+        <div class="header-actions desktop-actions">
+          <div class="lang-toggle" role="group" aria-label="Language toggle">
+            <a class="lang-btn {% if lang == 'uz' %}active{% endif %}" href="{{ path }}?lang=uz">UZ</a>
+            <span class="lang-divider">/</span>
+            <a class="lang-btn {% if lang == 'ru' %}active{% endif %}" href="{{ path }}?lang=ru">RU</a>
+            <span class="lang-divider">/</span>
+            <a class="lang-btn {% if lang == 'en' %}active{% endif %}" href="{{ path }}?lang=en">EN</a>
+          </div>
+          {% if user.is_authenticated %}
+            <a
+              class="user-chip round user-chip-link"
+              href="{% url 'dashboard' %}{{ lang_query }}"
+              title="{{ t.profile }}"
+              aria-label="{{ t.profile }}"
+            >
+              <span class="user-avatar">
+                {% if user_avatar_url %}
+                  <img src="{{ user_avatar_url }}" alt="Avatar" loading="lazy" />
+                {% else %}
+                  {{ user|display_initial }}
+                {% endif %}
+              </span>
+              <div class="user-meta">
+                <span class="user-meta-label">{{ t.profile }}</span>
+                <span class="user-meta-name">
+                  {{ user|display_name }}
+                </span>
+              </div>
+            </a>
+          {% else %}
+            <a class="btn ghost" href="{% url 'account_login' %}{{ lang_query }}">{{ t.login }}</a>
+            <a class="btn ghost" href="{% url 'account_signup' %}{{ lang_query }}">{{ t.signup }}</a>
+          {% endif %}
+          {% if user.is_authenticated %}
+            <a class="btn solid" href="{% url 'post' %}{{ lang_query }}">{{ t.post }}</a>
+          {% else %}
+            <a class="btn solid" href="{% url 'account_login' %}{{ lang_query }}">{{ t.post }}</a>
+          {% endif %}
+        </div>
+
+        <label for="nav-toggle" class="menu-button" aria-label="Toggle menu">
+          <span></span>
+          <span></span>
+          <span></span>
+        </label>
+      </div>
+
+      <div class="nav-drawer">
+        <nav aria-label="Mobile navigation" class="nav mobile-nav">
+          <a class="nav-link" href="{% url 'home' %}{{ lang_query }}">{{ t.nav_home }}</a>
+          <a class="nav-link" href="{% url 'rent' %}{{ lang_query }}">{{ t.nav_rent }}</a>
+          <a class="nav-link" href="{% url 'about' %}{{ lang_query }}">{{ t.nav_about }}</a>
+          {% if user.is_authenticated %}
+            <a class="nav-link" href="{% url 'wishlist' %}{{ lang_query }}">{{ t.nav_wishlist }}</a>
+          {% endif %}
+        </nav>
+        <div class="drawer-actions">
+          <div class="lang-toggle" role="group" aria-label="Language toggle">
+            <a class="lang-btn {% if lang == 'uz' %}active{% endif %}" href="{{ path }}?lang=uz">UZ</a>
+            <span class="lang-divider">/</span>
+            <a class="lang-btn {% if lang == 'ru' %}active{% endif %}" href="{{ path }}?lang=ru">RU</a>
+            <span class="lang-divider">/</span>
+            <a class="lang-btn {% if lang == 'en' %}active{% endif %}" href="{{ path }}?lang=en">EN</a>
+          </div>
+          {% if user.is_authenticated %}
+            <a class="user-chip round user-chip-link" href="{% url 'dashboard' %}{{ lang_query }}" title="{{ t.profile }}">
+              <span class="user-avatar">
+                {% if user_avatar_url %}
+                  <img src="{{ user_avatar_url }}" alt="Avatar" loading="lazy" />
+                {% else %}
+                  {{ user|display_initial }}
+                {% endif %}
+              </span>
+              <div class="user-meta">
+                <span class="user-meta-label">{{ t.profile }}</span>
+                <span class="user-meta-name">
+                  {{ user|display_name }}
+                </span>
+              </div>
+            </a>
+            <a class="btn ghost" href="{% url 'account_logout' %}{{ lang_query }}">{{ t.logout }}</a>
+          {% else %}
+            <a class="btn ghost" href="{% url 'account_login' %}{{ lang_query }}">{{ t.login }}</a>
+            <a class="btn ghost" href="{% url 'account_signup' %}{{ lang_query }}">{{ t.signup }}</a>
+          {% endif %}
+          {% if user.is_authenticated %}
+            <a class="btn solid" href="{% url 'post' %}{{ lang_query }}">{{ t.post }}</a>
+          {% else %}
+            <a class="btn solid" href="{% url 'account_login' %}{{ lang_query }}">{{ t.post }}</a>
+          {% endif %}
+        </div>
+      </div>
+    </header>
+
+    <main>
+      {% block content %}{% endblock %}
+    </main>
+
+    <footer class="footer">
+      <div class="container footer-inner">
+        <div class="footer-brand">
+          <div class="brand">
+            <span class="brand-icon" aria-hidden="true">
+              <svg viewBox="0 0 32 32" role="presentation">
+                <path
+                  d="M15.2 4.4a1.5 1.5 0 0 1 1.6 0l8.5 5.2c.45.27.72.76.72 1.28v12.92c0 1.12-.9 2.02-2.02 2.02h-4.38v-6.84a3.63 3.63 0 0 0-3.63-3.63h-1.62a3.63 3.63 0 0 0-3.63 3.63v6.84H6.6a2.02 2.02 0 0 1-2.02-2.02V10.88c0-.52.27-1 .72-1.28l8.5-5.2Z"
+                  fill="currentColor"
+                />
+              </svg>
+            </span>
+            <div class="brand-text">
+              <span class="brand-name">HomeRentUz</span>
+              <span class="brand-sub">{{ t.brand_sub }}</span>
+            </div>
+          </div>
+          <p class="footer-copy">
+            {{ t.footer_copy }}
+          </p>
+        </div>
+
+        <div class="footer-columns">
+          <div class="footer-col">
+            <p class="footer-title">{{ t.footer_about }}</p>
+            <a href="{% url 'about' %}{{ lang_query }}">{{ t.footer_about }}</a>
+            <a href="{% url 'about' %}{{ lang_query }}">{{ t.footer_blog }}</a>
+            <a href="{% url 'about' %}{{ lang_query }}">{{ t.footer_faq }}</a>
+          </div>
+          <div class="footer-col">
+            <p class="footer-title">{{ t.footer_legal }}</p>
+            <a href="{% url 'about' %}{{ lang_query }}">{{ t.footer_privacy }}</a>
+            <a href="{% url 'about' %}{{ lang_query }}">{{ t.footer_terms }}</a>
+            <a href="{% url 'about' %}{{ lang_query }}">{{ t.footer_agreement }}</a>
+          </div>
+          <div class="footer-col">
+            <p class="footer-title">{{ t.footer_contact }}</p>
+            <a href="https://t.me/homerentuz" target="_blank">@homerentuz</a>
+            <a href="mailto:support@homerentuz.com">support@homerentuz.com</a>
+          </div>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <div class="container footer-bottom-inner">
+          <span>© 2024 HomeRentUz. {{ t.footer_rights }}</span>
+          <span>{{ t.footer_made }} <span aria-hidden="true">♥</span></span>
+        </div>
+      </div>
+    </footer>
+    <script>
+      (function () {
+        function hideLoader() {
+          document.body.classList.add("page-ready");
+          document.body.classList.remove("page-loader-active");
+        }
+
+        function showLoader() {
+          document.body.classList.add("page-loader-active");
+          document.body.classList.remove("page-ready");
+        }
+
+        window.addEventListener("pageshow", hideLoader);
+        window.addEventListener("load", hideLoader);
+
+        document.addEventListener("DOMContentLoaded", function () {
+          hideLoader();
+
+          const revealTargets = Array.from(
+            document.querySelectorAll(
+              "main > section, main .dash-card, main .listing-card, main .comment-card, main .detail-panel, main .feature-card, main .stat-card, main .cta-banner, main .empty-state"
+            )
+          );
+
+          if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+            revealTargets.forEach(function (element) {
+              element.classList.add("is-visible");
+            });
+          } else if ("IntersectionObserver" in window) {
+            const revealObserver = new IntersectionObserver(
+              function (entries, observer) {
+                entries.forEach(function (entry) {
+                  if (!entry.isIntersecting) {
+                    return;
+                  }
+                  entry.target.classList.add("is-visible");
+                  observer.unobserve(entry.target);
+                });
+              },
+              {
+                threshold: 0.12,
+                rootMargin: "0px 0px -8% 0px",
+              }
+            );
+
+            revealTargets.forEach(function (element, index) {
+              element.classList.add("reveal-up");
+              element.style.setProperty("--reveal-delay", `${Math.min((index % 6) * 0.05, 0.25)}s`);
+              revealObserver.observe(element);
+            });
+          } else {
+            revealTargets.forEach(function (element) {
+              element.classList.add("is-visible");
+            });
+          }
+
+          document.querySelectorAll("a[href]").forEach(function (link) {
+            link.addEventListener("click", function (event) {
+              if (
+                event.defaultPrevented ||
+                event.metaKey ||
+                event.ctrlKey ||
+                event.shiftKey ||
+                event.altKey ||
+                event.button !== 0 ||
+                link.hasAttribute("data-no-loader")
+              ) {
+                return;
+              }
+
+              const href = link.getAttribute("href") || "";
+              if (
+                !href ||
+                href.startsWith("#") ||
+                href.startsWith("javascript:") ||
+                href.startsWith("mailto:") ||
+                href.startsWith("tel:") ||
+                link.target === "_blank" ||
+                link.hasAttribute("download")
+              ) {
+                return;
+              }
+
+              const url = new URL(link.href, window.location.href);
+              const current = new URL(window.location.href);
+              if (url.pathname === current.pathname && url.search === current.search && url.hash) {
+                return;
+              }
+
+              showLoader();
+            });
+          });
+
+          document.querySelectorAll("form").forEach(function (form) {
+            form.addEventListener("submit", function () {
+              if (form.hasAttribute("data-no-loader")) {
+                return;
+              }
+              showLoader();
+            });
+          });
+        });
+      })();
+    </script>
+    {% block extra_scripts %}{% endblock %}
+  </body>
+</html>
